@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.projectakhirpam_0122"
+    namespace = "com.example.applytrack_0122"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.projectakhirpam_0122"
+        applicationId = "com.example.applytrack_0122"
         minSdk = 28
         targetSdk = 37
         versionCode = 1

@@ -1,4 +1,4 @@
-package com.example.projectakhirpam_0122.ui.theme
+package com.example.applytrack_0122.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

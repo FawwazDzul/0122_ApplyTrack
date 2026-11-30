@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ProjectAkhirPAM_0122"
+rootProject.name = "0122_ApplyTrack"
 include(":app")
  

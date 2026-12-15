@@ -87,4 +87,5 @@
     <string name="badge_local_saved">Tersimpan Lokal</string>
     <string name="badge_snapshot_archived">Arsip Snapshot</string>
     <string name="title_applications_list">Daftar Lamaran Saya</string>
+    <string name="title_interviews_manage">Jadwal Wawancara</string>
 </resources>

@@ -76,4 +76,7 @@
     <string name="status_accepted">Diterima</string>
     <string name="status_rejected">Ditolak</string>
     <string name="status_withdrawn">Ditarik</string>
+
+    <!-- 5 CRUDS Modules & Non-AI Skill Matching -->
+    <string name="title_student_skills">Profil &amp; Skill Saya</string>
 </resources>

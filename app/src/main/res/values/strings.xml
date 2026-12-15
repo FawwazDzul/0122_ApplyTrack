@@ -89,4 +89,7 @@
     <string name="title_applications_list">Daftar Lamaran Saya</string>
     <string name="title_interviews_manage">Jadwal Wawancara</string>
     <string name="title_feedback_review">Feedback Recruiter</string>
+
+    <!-- Common UI States (Loading, Empty, Error) -->
+    <string name="state_loading">Memuat data…</string>
 </resources>

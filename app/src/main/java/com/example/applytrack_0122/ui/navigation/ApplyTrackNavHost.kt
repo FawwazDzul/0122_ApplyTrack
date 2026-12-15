@@ -58,19 +58,19 @@ fun ApplyTrackNavHost(
             when (event) {
                 AuthUiEvent.NavigateToStudentDashboard -> {
                     navController.navigate(ApplyTrackRoutes.STUDENT_DASHBOARD) {
-                        popUpTo(0) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                         launchSingleTop = true
                     }
                 }
                 AuthUiEvent.NavigateToRecruiterDashboard -> {
                     navController.navigate(ApplyTrackRoutes.RECRUITER_DASHBOARD) {
-                        popUpTo(0) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                         launchSingleTop = true
                     }
                 }
                 is AuthUiEvent.NavigateToLogin -> {
                     navController.navigate(ApplyTrackRoutes.AUTH_LOGIN) {
-                        popUpTo(0) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                         launchSingleTop = true
                     }
                 }

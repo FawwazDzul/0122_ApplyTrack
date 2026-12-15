@@ -8,6 +8,7 @@ import com.example.applytrack_0122.data.remote.AuthApiService
 import com.example.applytrack_0122.data.remote.dto.LoginRequest
 import com.example.applytrack_0122.data.remote.dto.LogoutRequest
 import com.example.applytrack_0122.data.remote.dto.RegisterRequest
+import kotlinx.coroutines.withTimeoutOrNull
 
 sealed interface AuthResult<out T> {
     data class Success<T>(val data: T) : AuthResult<T>
@@ -117,8 +118,10 @@ class AuthRepositoryImpl(
     override suspend fun logout(): AuthResult<String> {
         val refreshToken = sessionStore.getRefreshToken()
         return try {
-            val response = authApi.logout(LogoutRequest(refreshToken = refreshToken))
-            val msg = response.body()?.message ?: "Logout berhasil."
+            val response = withTimeoutOrNull(4_000L) {
+                authApi.logout(LogoutRequest(refreshToken = refreshToken))
+            }
+            val msg = response?.body()?.message ?: "Logout berhasil."
             AuthResult.Success(msg)
         } catch (_: Throwable) {
             // Even when network is unavailable, local session is cleared safely

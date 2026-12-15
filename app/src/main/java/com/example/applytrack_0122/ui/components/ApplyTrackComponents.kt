@@ -9,7 +9,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
@@ -69,25 +67,33 @@ fun SoftCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
-    Surface(
-        modifier = modifier
-            .clip(shape)
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(role = Role.Button, onClick = onClick)
-                } else {
-                    Modifier
-                }
-            ),
-        shape = shape,
-        color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
-        shadowElevation = shadowElevation
-    ) {
-        Column(
-            modifier = Modifier.padding(contentPadding),
-            content = content
-        )
+    if (onClick != null) {
+        Surface(
+            onClick = onClick,
+            modifier = modifier,
+            shape = shape,
+            color = containerColor,
+            border = BorderStroke(1.dp, borderColor),
+            shadowElevation = shadowElevation
+        ) {
+            Column(
+                modifier = Modifier.padding(contentPadding),
+                content = content
+            )
+        }
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = shape,
+            color = containerColor,
+            border = BorderStroke(1.dp, borderColor),
+            shadowElevation = shadowElevation
+        ) {
+            Column(
+                modifier = Modifier.padding(contentPadding),
+                content = content
+            )
+        }
     }
 }
 
@@ -261,10 +267,9 @@ fun SoftIconButton(
 ) {
     val shape = RoundedCornerShape(14.dp)
     Surface(
-        modifier = modifier
-            .size(ApplyTrackSpacing.MinTouchTarget)
-            .clip(shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.size(ApplyTrackSpacing.MinTouchTarget),
         shape = shape,
         color = SurfaceWhite,
         border = BorderStroke(1.dp, HairlineBorder),

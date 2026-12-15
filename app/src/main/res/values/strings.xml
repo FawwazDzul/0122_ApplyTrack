@@ -83,4 +83,5 @@
     <string name="title_vacancy_explore">Jelajahi Lowongan Magang</string>
     <string name="title_vacancy_manage">Kelola Lowongan</string>
     <string name="skill_match_unavailable">Kecocokan belum dapat dihitung</string>
+    <string name="title_documents_pdf">Dokumen PDF Saya</string>
 </resources>

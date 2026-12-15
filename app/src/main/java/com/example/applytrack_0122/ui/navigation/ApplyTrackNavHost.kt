@@ -1,38 +1,83 @@
 package com.example.applytrack_0122.ui.navigation
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.applytrack_0122.ui.theme.ApplyTrackSpacing
-import com.example.applytrack_0122.ui.theme.HairlineBorder
+import com.example.applytrack_0122.core.di.AppContainer
+import com.example.applytrack_0122.core.session.UserRole
+import com.example.applytrack_0122.ui.auth.AuthUiEvent
+import com.example.applytrack_0122.ui.auth.AuthViewModel
+import com.example.applytrack_0122.ui.auth.LoginScreen
+import com.example.applytrack_0122.ui.auth.RegisterScreen
+import com.example.applytrack_0122.ui.dashboard.RoleDashboardShell
 
 @Composable
 fun ApplyTrackNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startDestination: String = ApplyTrackRoutes.AUTH_LOGIN
+    appContainer: AppContainer? = null
 ) {
+    val context = LocalContext.current
+    val container = remember(context, appContainer) {
+        appContainer ?: AppContainer(context.applicationContext)
+    }
+    val authViewModel: AuthViewModel = viewModel(
+        factory = AuthViewModel.factory(container.authRepository)
+    )
+    val uiState by authViewModel.uiState.collectAsState()
+
+    val startDestination = remember {
+        when (container.sessionStore.getUserRole()) {
+            UserRole.STUDENT -> if (container.sessionStore.isLoggedIn()) ApplyTrackRoutes.STUDENT_DASHBOARD else ApplyTrackRoutes.AUTH_LOGIN
+            UserRole.RECRUITER -> if (container.sessionStore.isLoggedIn()) ApplyTrackRoutes.RECRUITER_DASHBOARD else ApplyTrackRoutes.AUTH_LOGIN
+            null -> ApplyTrackRoutes.AUTH_LOGIN
+        }
+    }
+
+    LaunchedEffect(container) {
+        container.sessionExpiredEvents.collect {
+            authViewModel.onSessionExpired()
+        }
+    }
+
+    LaunchedEffect(authViewModel, navController) {
+        authViewModel.events.collect { event ->
+            when (event) {
+                AuthUiEvent.NavigateToStudentDashboard -> {
+                    navController.navigate(ApplyTrackRoutes.STUDENT_DASHBOARD) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+                AuthUiEvent.NavigateToRecruiterDashboard -> {
+                    navController.navigate(ApplyTrackRoutes.RECRUITER_DASHBOARD) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+                is AuthUiEvent.NavigateToLogin -> {
+                    navController.navigate(ApplyTrackRoutes.AUTH_LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
@@ -45,87 +90,50 @@ fun ApplyTrackNavHost(
                 .padding(innerPadding)
         ) {
             composable(ApplyTrackRoutes.AUTH_LOGIN) {
-                FoundationPlaceholderScreen(
-                    badge = "AUTH · UC-02",
-                    title = "Masuk ke ApplyTrack",
-                    subtitle = "Fondasi Compose, Design System, dan Navigation Compose siap digunakan untuk modul Autentikasi.",
-                    primaryActionLabel = "Ke Halaman Register",
-                    onPrimaryAction = { navController.navigate(ApplyTrackRoutes.AUTH_REGISTER) }
+                LoginScreen(
+                    uiState = uiState,
+                    onEmailChanged = authViewModel::onLoginEmailChanged,
+                    onPasswordChanged = authViewModel::onLoginPasswordChanged,
+                    onSubmitLogin = authViewModel::submitLogin,
+                    onFillDemoStudent = authViewModel::fillDemoStudent,
+                    onFillDemoRecruiter = authViewModel::fillDemoRecruiter,
+                    onNavigateToRegister = {
+                        authViewModel.clearMessages()
+                        navController.navigate(ApplyTrackRoutes.AUTH_REGISTER)
+                    }
                 )
             }
-            composable(ApplyTrackRoutes.AUTH_REGISTER) {
-                FoundationPlaceholderScreen(
-                    badge = "AUTH · UC-01",
-                    title = "Daftar Akun Mahasiswa",
-                    subtitle = "Registrasi mandiri khusus peran STUDENT. Akun Recruiter disediakan melalui provisioning.",
-                    primaryActionLabel = "Kembali ke Login",
-                    onPrimaryAction = { navController.popBackStack() }
-                )
-            }
-        }
-    }
-}
 
-@Composable
-private fun FoundationPlaceholderScreen(
-    badge: String,
-    title: String,
-    subtitle: String,
-    primaryActionLabel: String,
-    onPrimaryAction: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = ApplyTrackSpacing.ScreenHorizontal),
-        contentAlignment = Alignment.Center
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, HairlineBorder),
-            shadowElevation = 2.dp
-        ) {
-            Column(
-                modifier = Modifier.padding(ApplyTrackSpacing.CardPadding),
-                verticalArrangement = Arrangement.spacedBy(ApplyTrackSpacing.ItemGap)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurface
+            composable(ApplyTrackRoutes.AUTH_REGISTER) {
+                RegisterScreen(
+                    uiState = uiState,
+                    onNameChanged = authViewModel::onRegisterNameChanged,
+                    onEmailChanged = authViewModel::onRegisterEmailChanged,
+                    onPhoneChanged = authViewModel::onRegisterPhoneChanged,
+                    onPasswordChanged = authViewModel::onRegisterPasswordChanged,
+                    onConfirmPasswordChanged = authViewModel::onRegisterConfirmPasswordChanged,
+                    onSubmitRegister = authViewModel::submitRegister,
+                    onNavigateBackToLogin = {
+                        authViewModel.clearMessages()
+                        navController.popBackStack()
+                    }
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+            }
+
+            composable(ApplyTrackRoutes.STUDENT_DASHBOARD) {
+                RoleDashboardShell(
+                    role = UserRole.STUDENT,
+                    session = uiState.currentSession,
+                    onConfirmLogout = authViewModel::logout
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Button(
-                    onClick = onPrimaryAction,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(ApplyTrackSpacing.MinTouchTarget),
-                    shape = RoundedCornerShape(ApplyTrackSpacing.ButtonRadius)
-                ) {
-                    Text(
-                        text = primaryActionLabel,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
+            }
+
+            composable(ApplyTrackRoutes.RECRUITER_DASHBOARD) {
+                RoleDashboardShell(
+                    role = UserRole.RECRUITER,
+                    session = uiState.currentSession,
+                    onConfirmLogout = authViewModel::logout
+                )
             }
         }
     }

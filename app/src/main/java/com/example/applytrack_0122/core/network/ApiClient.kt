@@ -1,6 +1,9 @@
 package com.example.applytrack_0122.core.network
 
 import com.example.applytrack_0122.BuildConfig
+import com.example.applytrack_0122.core.session.SessionStore
+import com.example.applytrack_0122.data.remote.AuthApiService
+import okhttp3.Authenticator
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -13,6 +16,7 @@ object ApiClient {
 
     fun createRetrofit(
         accessTokenProvider: () -> String? = { null },
+        authenticator: Authenticator? = null,
         baseUrl: String = BuildConfig.API_BASE_URL
     ): Retrofit {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
@@ -23,18 +27,47 @@ object ApiClient {
             }
         }
 
-        val okHttpClient = OkHttpClient.Builder()
+        val okHttpBuilder = OkHttpClient.Builder()
             .addInterceptor(AuthInterceptor(accessTokenProvider))
             .addInterceptor(loggingInterceptor)
             .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .build()
+
+        if (authenticator != null) {
+            okHttpBuilder.authenticator(authenticator)
+        }
 
         return Retrofit.Builder()
             .baseUrl(baseUrl)
-            .client(okHttpClient)
+            .client(okHttpBuilder.build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
+    }
+
+    fun createAuthenticatedRetrofit(
+        sessionStore: SessionStore,
+        onSessionExpired: () -> Unit = {},
+        baseUrl: String = BuildConfig.API_BASE_URL
+    ): Retrofit {
+        val refreshRetrofit by lazy {
+            createRetrofit(
+                accessTokenProvider = { null },
+                authenticator = null,
+                baseUrl = baseUrl
+            )
+        }
+
+        val authenticator = TokenAuthenticator(
+            sessionStore = sessionStore,
+            refreshApiProvider = { refreshRetrofit.create(AuthApiService::class.java) },
+            onSessionExpired = onSessionExpired
+        )
+
+        return createRetrofit(
+            accessTokenProvider = { sessionStore.getAccessToken() },
+            authenticator = authenticator,
+            baseUrl = baseUrl
+        )
     }
 }

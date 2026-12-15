@@ -67,4 +67,7 @@
     <string name="badge_draft">DRAFT</string>
     <string name="badge_open">OPEN</string>
     <string name="badge_scheduled">SCHEDULED</string>
+
+    <!-- 7 Semantic Application Status Labels -->
+    <string name="status_draft">Draft</string>
 </resources>

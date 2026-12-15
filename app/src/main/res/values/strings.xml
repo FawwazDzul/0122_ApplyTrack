@@ -20,8 +20,9 @@
     <!-- Login Screen -->
     <string name="login_badge">ApplyTrack · PAM 2026</string>
     <string name="login_title">Masuk ke ApplyTrack</string>
-    <string name="login_subtitle">Kelola lowongan, lamaran magang, dokumen PDF, dan jadwal wawancara dalam satu aplikasi.</string>
-    <string name="login_card_title">Autentikasi Student &amp; Recruiter</string>
+    <string name="login_subtitle">Manajemen &amp; pelacakan lamaran magang mahasiswa berbasis mobile.</string>
+    <string name="login_card_title">Masuk ke Akun Anda</string>
+    <string name="login_security_notice">Sesi autentikasi menggunakan token JWT Bearer. Akun Recruiter disediakan melalui provisioning perusahaan.</string>
     <string name="btn_login">Masuk</string>
     <string name="btn_verifying">Memverifikasi…</string>
     <string name="demo_access_title">Akses Cepat Akun Demo</string>
@@ -94,4 +95,23 @@
     <string name="state_loading">Memuat data…</string>
     <string name="state_empty_default">Belum ada data untuk ditampilkan.</string>
     <string name="state_error_network">Gagal terhubung ke server. Periksa koneksi internetmu.</string>
+
+    <!-- Bento Dashboard Polish Labels -->
+    <string name="hero_student_label">LAMARAN AKTIF</string>
+    <string name="hero_student_meta">0 total lamaran · 0 diterima</string>
+    <string name="hero_student_stages">Submitted · Review · Interview · Accepted</string>
+    <string name="hero_recruiter_label">PELAMAR PERLU DIREVIEW</string>
+    <string name="hero_recruiter_meta">Draft pelamar disembunyikan otomatis dari daftar ini</string>
+    <string name="btn_see_all">Lihat Semua</string>
+    <string name="btn_review">Tinjau</string>
+    <string name="btn_all_short">Semua</string>
+    <string name="card_nearest_interview">Wawancara Terdekat</string>
+    <string name="card_no_interview_yet">Belum ada jadwal wawancara aktif saat ini.</string>
+    <string name="card_create_vacancy_title">Buat Lowongan Baru</string>
+    <string name="card_create_vacancy_sub">Publikasikan posisi magang &amp; syarat skill</string>
+    <string name="section_recent_updates">Pembaruan Status Terbaru</string>
+    <string name="section_recent_applicants">Pelamar Terbaru</string>
+    <string name="stat_saved_drafts">Draft Tersimpan</string>
+    <string name="stat_interview_schedule">Jadwal Interview</string>
+    <string name="stat_scheduled_interviews">Wawancara Terjadwal</string>
 </resources>

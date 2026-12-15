@@ -70,4 +70,5 @@
 
     <!-- 7 Semantic Application Status Labels -->
     <string name="status_draft">Draft</string>
+    <string name="status_submitted">Terkirim</string>
 </resources>

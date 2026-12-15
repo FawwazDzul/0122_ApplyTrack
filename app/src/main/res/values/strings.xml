@@ -74,4 +74,5 @@
     <string name="status_under_review">Ditinjau</string>
     <string name="status_interview">Wawancara</string>
     <string name="status_accepted">Diterima</string>
+    <string name="status_rejected">Ditolak</string>
 </resources>

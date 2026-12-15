@@ -80,4 +80,5 @@
     <!-- 5 CRUDS Modules & Non-AI Skill Matching -->
     <string name="title_student_skills">Profil &amp; Skill Saya</string>
     <string name="title_company_profile">Profil Perusahaan</string>
+    <string name="title_vacancy_explore">Jelajahi Lowongan Magang</string>
 </resources>

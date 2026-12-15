@@ -1,3 +1,70 @@
 <resources>
-    <string name="app_name">0122_ApplyTrack</string>
+    <string name="app_name">ApplyTrack</string>
+
+    <!-- Shared Form Labels -->
+    <string name="label_full_name">Nama Lengkap</string>
+    <string name="placeholder_full_name">Muhammad Fawwaz</string>
+    <string name="label_email">Email</string>
+    <string name="placeholder_email">nama@email.ac.id</string>
+    <string name="placeholder_student_email">mahasiswa@umy.ac.id</string>
+    <string name="label_phone_optional">Nomor Telepon (Opsional)</string>
+    <string name="placeholder_phone">0812xxxxxxxx</string>
+    <string name="label_password">Kata Sandi</string>
+    <string name="placeholder_password">Masukkan kata sandi</string>
+    <string name="placeholder_password_min">Minimal 8 karakter</string>
+    <string name="label_confirm_password">Konfirmasi Kata Sandi</string>
+    <string name="placeholder_confirm_password">Ulangi kata sandi</string>
+    <string name="cd_hide_password">Sembunyikan kata sandi</string>
+    <string name="cd_show_password">Tampilkan kata sandi</string>
+
+    <!-- Login Screen -->
+    <string name="login_badge">ApplyTrack · PAM 2026</string>
+    <string name="login_title">Masuk ke ApplyTrack</string>
+    <string name="login_subtitle">Kelola lowongan, lamaran magang, dokumen PDF, dan jadwal wawancara dalam satu aplikasi.</string>
+    <string name="login_card_title">Autentikasi Student &amp; Recruiter</string>
+    <string name="btn_login">Masuk</string>
+    <string name="btn_verifying">Memverifikasi…</string>
+    <string name="demo_access_title">Akses Cepat Akun Demo</string>
+    <string name="btn_demo_student">Demo Student</string>
+    <string name="btn_demo_recruiter">Demo Recruiter</string>
+    <string name="login_no_account">Belum punya akun mahasiswa?</string>
+    <string name="btn_register_student">Daftar Student</string>
+
+    <!-- Register Screen -->
+    <string name="cd_back_to_login">Kembali ke Login</string>
+    <string name="register_title">Daftar Akun Student</string>
+    <string name="register_subtitle">Mulai kelola lowongan dan lamaran magangmu</string>
+    <string name="register_provisioning_notice">Registrasi publik dikhususkan untuk peran Student. Akun Recruiter disediakan melalui provisioning perusahaan.</string>
+    <string name="btn_register_now">Daftar Sekarang</string>
+    <string name="btn_registering">Mendaftarkan…</string>
+    <string name="register_have_account">Sudah punya akun?</string>
+
+    <!-- Role-Based Navigation & Dashboard -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_vacancies">Lowongan</string>
+    <string name="nav_applications">Lamaran</string>
+    <string name="nav_documents">Dokumen</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_applicants">Pelamar</string>
+    <string name="nav_interviews">Wawancara</string>
+    <string name="nav_company">Perusahaan</string>
+
+    <string name="dialog_logout_title">Konfirmasi Logout</string>
+    <string name="dialog_logout_message">Apakah kamu yakin ingin keluar dari sesi %1$s? Token sesi akan dicabut di server.</string>
+    <string name="btn_logout">Keluar</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="cd_logout">Logout</string>
+
+    <string name="role_badge_student">STUDENT · ROLE-BASED UI</string>
+    <string name="role_badge_recruiter">RECRUITER · ROLE-BASED UI</string>
+    <string name="dashboard_greeting">Halo, %1$s</string>
+    <string name="dashboard_student_summary">Ringkasan Lamaran Aktif</string>
+    <string name="dashboard_recruiter_summary">Ringkasan Rekrutmen Perusahaan</string>
+    <string name="dashboard_active_tab_note">Tab aktif: %1$s. Modul data CRUDS sedang disiapkan pada sprint berikutnya.</string>
+    <string name="stat_draft">Draft</string>
+    <string name="stat_active_vacancies">Lowongan Aktif</string>
+    <string name="stat_interviews">Wawancara</string>
+    <string name="badge_draft">DRAFT</string>
+    <string name="badge_open">OPEN</string>
+    <string name="badge_scheduled">SCHEDULED</string>
 </resources>

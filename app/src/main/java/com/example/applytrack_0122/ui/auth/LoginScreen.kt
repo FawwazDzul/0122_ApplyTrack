@@ -42,12 +42,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.applytrack_0122.R
 import com.example.applytrack_0122.ui.theme.ApplyTrackSpacing
 import com.example.applytrack_0122.ui.theme.ApplyTrackStatusColors
 import com.example.applytrack_0122.ui.theme.ErrorContainer
@@ -111,7 +113,7 @@ fun LoginScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "ApplyTrack · PAM 2026",
+                                text = stringResource(R.string.login_badge),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = Color.White
                             )
@@ -119,13 +121,13 @@ fun LoginScreen(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Masuk ke ApplyTrack",
+                        text = stringResource(R.string.login_title),
                         style = MaterialTheme.typography.headlineSmall,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Kelola lowongan, lamaran magang, dokumen PDF, dan jadwal wawancara dalam satu aplikasi.",
+                        text = stringResource(R.string.login_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.9f)
                     )
@@ -164,7 +166,7 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Autentikasi Student & Recruiter",
+                    text = stringResource(R.string.login_card_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -173,8 +175,8 @@ fun LoginScreen(
                     value = uiState.loginEmail,
                     onValueChange = onEmailChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Email") },
-                    placeholder = { Text("nama@email.ac.id") },
+                    label = { Text(stringResource(R.string.label_email)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_email)) },
                     leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
                     isError = uiState.loginEmailError != null,
                     supportingText = uiState.loginEmailError?.let { { Text(it) } },
@@ -191,14 +193,16 @@ fun LoginScreen(
                     value = uiState.loginPassword,
                     onValueChange = onPasswordChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Kata Sandi") },
-                    placeholder = { Text("Masukkan kata sandi") },
+                    label = { Text(stringResource(R.string.label_password)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_password)) },
                     leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
                                 imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = if (passwordVisible) "Sembunyikan kata sandi" else "Tampilkan kata sandi"
+                                contentDescription = stringResource(
+                                    if (passwordVisible) R.string.cd_hide_password else R.string.cd_show_password
+                                )
                             )
                         }
                     },
@@ -231,10 +235,10 @@ fun LoginScreen(
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Memverifikasi...")
+                        Text(stringResource(R.string.btn_verifying))
                     } else {
                         Text(
-                            text = "Masuk",
+                            text = stringResource(R.string.btn_login),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -254,7 +258,7 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Akses Cepat Akun Demo",
+                    text = stringResource(R.string.demo_access_title),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -270,7 +274,7 @@ fun LoginScreen(
                         shape = RoundedCornerShape(12.dp),
                         enabled = !uiState.isLoading
                     ) {
-                        Text("Demo Student", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.btn_demo_student), style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
                         onClick = onFillDemoRecruiter,
@@ -280,7 +284,7 @@ fun LoginScreen(
                         shape = RoundedCornerShape(12.dp),
                         enabled = !uiState.isLoading
                     ) {
-                        Text("Demo Recruiter", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.btn_demo_recruiter), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -293,7 +297,7 @@ fun LoginScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Belum punya akun mahasiswa?",
+                text = stringResource(R.string.login_no_account),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -302,7 +306,7 @@ fun LoginScreen(
                 enabled = !uiState.isLoading
             ) {
                 Text(
-                    text = "Daftar Student",
+                    text = stringResource(R.string.btn_register_student),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )

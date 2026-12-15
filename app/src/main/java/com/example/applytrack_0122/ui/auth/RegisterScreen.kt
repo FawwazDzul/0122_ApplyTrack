@@ -41,12 +41,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.applytrack_0122.R
 import com.example.applytrack_0122.ui.theme.ApplyTrackSpacing
 import com.example.applytrack_0122.ui.theme.ErrorContainer
 import com.example.applytrack_0122.ui.theme.HairlineBorder
@@ -88,18 +90,18 @@ fun RegisterScreen(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                    contentDescription = "Kembali ke Login"
+                    contentDescription = stringResource(R.string.cd_back_to_login)
                 )
             }
             Column {
                 Text(
-                    text = "Daftar Akun Student",
+                    text = stringResource(R.string.register_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "Mulai kelola lowongan dan lamaran magangmu",
+                    text = stringResource(R.string.register_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -125,7 +127,7 @@ fun RegisterScreen(
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
-                    text = "Registrasi publik dikhususkan untuk peran Student. Akun Recruiter disediakan melalui provisioning perusahaan.",
+                    text = stringResource(R.string.register_provisioning_notice),
                     style = MaterialTheme.typography.bodySmall,
                     color = OnIndigoContainer
                 )
@@ -157,8 +159,8 @@ fun RegisterScreen(
                     value = uiState.registerName,
                     onValueChange = onNameChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nama Lengkap") },
-                    placeholder = { Text("Muhammad Fawwaz") },
+                    label = { Text(stringResource(R.string.label_full_name)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_full_name)) },
                     leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
                     isError = uiState.registerNameError != null,
                     supportingText = uiState.registerNameError?.let { { Text(it) } },
@@ -172,8 +174,8 @@ fun RegisterScreen(
                     value = uiState.registerEmail,
                     onValueChange = onEmailChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Email") },
-                    placeholder = { Text("mahasiswa@umy.ac.id") },
+                    label = { Text(stringResource(R.string.label_email)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_student_email)) },
                     leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
                     isError = uiState.registerEmailError != null,
                     supportingText = uiState.registerEmailError?.let { { Text(it) } },
@@ -190,8 +192,8 @@ fun RegisterScreen(
                     value = uiState.registerPhone,
                     onValueChange = onPhoneChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nomor Telepon (Opsional)") },
-                    placeholder = { Text("0812xxxxxxxx") },
+                    label = { Text(stringResource(R.string.label_phone_optional)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_phone)) },
                     leadingIcon = { Icon(Icons.Outlined.Phone, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(ApplyTrackSpacing.InputRadius),
@@ -206,14 +208,16 @@ fun RegisterScreen(
                     value = uiState.registerPassword,
                     onValueChange = onPasswordChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Kata Sandi") },
-                    placeholder = { Text("Minimal 8 karakter") },
+                    label = { Text(stringResource(R.string.label_password)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_password_min)) },
                     leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
                                 imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = null
+                                contentDescription = stringResource(
+                                    if (passwordVisible) R.string.cd_hide_password else R.string.cd_show_password
+                                )
                             )
                         }
                     },
@@ -233,14 +237,16 @@ fun RegisterScreen(
                     value = uiState.registerConfirmPassword,
                     onValueChange = onConfirmPasswordChanged,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Konfirmasi Kata Sandi") },
-                    placeholder = { Text("Ulangi kata sandi") },
+                    label = { Text(stringResource(R.string.label_confirm_password)) },
+                    placeholder = { Text(stringResource(R.string.placeholder_confirm_password)) },
                     leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { confirmVisible = !confirmVisible }) {
                             Icon(
                                 imageVector = if (confirmVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = null
+                                contentDescription = stringResource(
+                                    if (confirmVisible) R.string.cd_hide_password else R.string.cd_show_password
+                                )
                             )
                         }
                     },
@@ -273,10 +279,10 @@ fun RegisterScreen(
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Mendaftarkan...")
+                        Text(stringResource(R.string.btn_registering))
                     } else {
                         Text(
-                            text = "Daftar Sekarang",
+                            text = stringResource(R.string.btn_register_now),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -290,7 +296,7 @@ fun RegisterScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Sudah punya akun?",
+                text = stringResource(R.string.register_have_account),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -299,7 +305,7 @@ fun RegisterScreen(
                 enabled = !uiState.isLoading
             ) {
                 Text(
-                    text = "Masuk",
+                    text = stringResource(R.string.btn_login),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )

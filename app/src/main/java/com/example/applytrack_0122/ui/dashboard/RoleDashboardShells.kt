@@ -39,11 +39,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.applytrack_0122.R
 import com.example.applytrack_0122.core.session.SessionSnapshot
 import com.example.applytrack_0122.core.session.UserRole
 import com.example.applytrack_0122.ui.theme.ApplyTrackSpacing
@@ -53,7 +56,7 @@ import com.example.applytrack_0122.ui.theme.IndigoContainer
 import com.example.applytrack_0122.ui.theme.OnIndigoContainer
 
 private data class RoleNavItem(
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val icon: ImageVector
 )
 
@@ -70,19 +73,19 @@ fun RoleDashboardShell(
     val navItems = remember(role) {
         if (role == UserRole.STUDENT) {
             listOf(
-                RoleNavItem("Beranda", Icons.Outlined.Home),
-                RoleNavItem("Lowongan", Icons.Outlined.WorkOutline),
-                RoleNavItem("Lamaran", Icons.Outlined.FolderCopy),
-                RoleNavItem("Dokumen", Icons.Outlined.Description),
-                RoleNavItem("Profil", Icons.Outlined.Person)
+                RoleNavItem(R.string.nav_home, Icons.Outlined.Home),
+                RoleNavItem(R.string.nav_vacancies, Icons.Outlined.WorkOutline),
+                RoleNavItem(R.string.nav_applications, Icons.Outlined.FolderCopy),
+                RoleNavItem(R.string.nav_documents, Icons.Outlined.Description),
+                RoleNavItem(R.string.nav_profile, Icons.Outlined.Person)
             )
         } else {
             listOf(
-                RoleNavItem("Beranda", Icons.Outlined.Home),
-                RoleNavItem("Lowongan", Icons.Outlined.WorkOutline),
-                RoleNavItem("Pelamar", Icons.Outlined.Groups),
-                RoleNavItem("Wawancara", Icons.Outlined.CalendarMonth),
-                RoleNavItem("Perusahaan", Icons.Outlined.Apartment)
+                RoleNavItem(R.string.nav_home, Icons.Outlined.Home),
+                RoleNavItem(R.string.nav_vacancies, Icons.Outlined.WorkOutline),
+                RoleNavItem(R.string.nav_applicants, Icons.Outlined.Groups),
+                RoleNavItem(R.string.nav_interviews, Icons.Outlined.CalendarMonth),
+                RoleNavItem(R.string.nav_company, Icons.Outlined.Apartment)
             )
         }
     }
@@ -90,8 +93,8 @@ fun RoleDashboardShell(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Konfirmasi Logout") },
-            text = { Text("Apakah kamu yakin ingin keluar dari sesi ${role.name}? Token sesi akan dicabut di server.") },
+            title = { Text(stringResource(R.string.dialog_logout_title)) },
+            text = { Text(stringResource(R.string.dialog_logout_message, role.name)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -99,12 +102,12 @@ fun RoleDashboardShell(
                         onConfirmLogout()
                     }
                 ) {
-                    Text("Keluar", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.btn_logout), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.btn_cancel))
                 }
             }
         )
@@ -119,16 +122,18 @@ fun RoleDashboardShell(
                 tonalElevation = 0.dp
             ) {
                 navItems.forEachIndexed { index, item ->
+                    val label = stringResource(item.labelRes)
                     NavigationBarItem(
                         selected = selectedTab == index,
                         onClick = { selectedTab = index },
-                        icon = { Icon(item.icon, contentDescription = item.label) },
-                        label = { Text(item.label, style = MaterialTheme.typography.labelSmall) }
+                        icon = { Icon(item.icon, contentDescription = label) },
+                        label = { Text(label, style = MaterialTheme.typography.labelSmall) }
                     )
                 }
             }
         }
     ) { innerPadding ->
+        val activeTabLabel = stringResource(navItems[selectedTab].labelRes)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -150,7 +155,9 @@ fun RoleDashboardShell(
                         color = IndigoContainer
                     ) {
                         Text(
-                            text = if (role == UserRole.STUDENT) "STUDENT · ROLE-BASED UI" else "RECRUITER · ROLE-BASED UI",
+                            text = stringResource(
+                                if (role == UserRole.STUDENT) R.string.role_badge_student else R.string.role_badge_recruiter
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = OnIndigoContainer,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -158,7 +165,10 @@ fun RoleDashboardShell(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Halo, ${session?.name?.ifBlank { role.name } ?: role.name}",
+                        text = stringResource(
+                            R.string.dashboard_greeting,
+                            session?.name?.ifBlank { role.name } ?: role.name
+                        ),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -172,7 +182,7 @@ fun RoleDashboardShell(
                 IconButton(onClick = { showLogoutDialog = true }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.Logout,
-                        contentDescription = "Logout",
+                        contentDescription = stringResource(R.string.cd_logout),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -191,12 +201,14 @@ fun RoleDashboardShell(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = if (role == UserRole.STUDENT) "Ringkasan Lamaran Aktif" else "Ringkasan Rekrutmen Perusahaan",
+                        text = stringResource(
+                            if (role == UserRole.STUDENT) R.string.dashboard_student_summary else R.string.dashboard_recruiter_summary
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Tab aktif: ${navItems[selectedTab].label}. Modul data CRUDS sedang disiapkan pada sprint berikutnya.",
+                        text = stringResource(R.string.dashboard_active_tab_note, activeTabLabel),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -208,17 +220,21 @@ fun RoleDashboardShell(
                 horizontalArrangement = Arrangement.spacedBy(ApplyTrackSpacing.CardGap)
             ) {
                 BentoStatCard(
-                    label = if (role == UserRole.STUDENT) "Draft" else "Lowongan Aktif",
+                    label = stringResource(
+                        if (role == UserRole.STUDENT) R.string.stat_draft else R.string.stat_active_vacancies
+                    ),
                     value = "0",
-                    badgeText = if (role == UserRole.STUDENT) "DRAFT" else "OPEN",
+                    badgeText = stringResource(
+                        if (role == UserRole.STUDENT) R.string.badge_draft else R.string.badge_open
+                    ),
                     badgeBg = if (role == UserRole.STUDENT) ApplyTrackStatusColors.Draft.container else ApplyTrackStatusColors.VacancyOpen.container,
                     badgeFg = if (role == UserRole.STUDENT) ApplyTrackStatusColors.Draft.content else ApplyTrackStatusColors.VacancyOpen.content,
                     modifier = Modifier.weight(1f)
                 )
                 BentoStatCard(
-                    label = "Wawancara",
+                    label = stringResource(R.string.stat_interviews),
                     value = "0",
-                    badgeText = "SCHEDULED",
+                    badgeText = stringResource(R.string.badge_scheduled),
                     badgeBg = ApplyTrackStatusColors.Interview.container,
                     badgeFg = ApplyTrackStatusColors.Interview.content,
                     modifier = Modifier.weight(1f)

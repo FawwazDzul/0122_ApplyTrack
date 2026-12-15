@@ -93,4 +93,5 @@
     <!-- Common UI States (Loading, Empty, Error) -->
     <string name="state_loading">Memuat data…</string>
     <string name="state_empty_default">Belum ada data untuk ditampilkan.</string>
+    <string name="state_error_network">Gagal terhubung ke server. Periksa koneksi internetmu.</string>
 </resources>

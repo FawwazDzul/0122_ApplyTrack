@@ -13,28 +13,74 @@ enum class UserRole {
     }
 }
 
-class TokenManager(context: Context) {
+data class SessionSnapshot(
+    val userId: Long,
+    val name: String,
+    val email: String,
+    val role: UserRole
+)
+
+interface SessionStore {
+    fun saveSession(
+        accessToken: String,
+        refreshToken: String,
+        role: UserRole,
+        userId: Long = 0L,
+        userName: String = "",
+        userEmail: String = ""
+    )
+
+    fun getAccessToken(): String?
+    fun getRefreshToken(): String?
+    fun getUserRole(): UserRole?
+    fun getSessionSnapshot(): SessionSnapshot?
+    fun isLoggedIn(): Boolean
+    fun clearSession()
+}
+
+class TokenManager(context: Context) : SessionStore {
 
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun saveSession(accessToken: String, refreshToken: String, role: UserRole) {
+    override fun saveSession(
+        accessToken: String,
+        refreshToken: String,
+        role: UserRole,
+        userId: Long,
+        userName: String,
+        userEmail: String
+    ) {
         prefs.edit()
             .putString(KEY_ACCESS_TOKEN, accessToken)
             .putString(KEY_REFRESH_TOKEN, refreshToken)
             .putString(KEY_USER_ROLE, role.name)
+            .putLong(KEY_USER_ID, userId)
+            .putString(KEY_USER_NAME, userName)
+            .putString(KEY_USER_EMAIL, userEmail)
             .apply()
     }
 
-    fun getAccessToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
+    override fun getAccessToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
 
-    fun getRefreshToken(): String? = prefs.getString(KEY_REFRESH_TOKEN, null)
+    override fun getRefreshToken(): String? = prefs.getString(KEY_REFRESH_TOKEN, null)
 
-    fun getUserRole(): UserRole? = UserRole.fromApiValue(prefs.getString(KEY_USER_ROLE, null))
+    override fun getUserRole(): UserRole? = UserRole.fromApiValue(prefs.getString(KEY_USER_ROLE, null))
 
-    fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank() && getUserRole() != null
+    override fun getSessionSnapshot(): SessionSnapshot? {
+        val role = getUserRole() ?: return null
+        if (getAccessToken().isNullOrBlank()) return null
+        return SessionSnapshot(
+            userId = prefs.getLong(KEY_USER_ID, 0L),
+            name = prefs.getString(KEY_USER_NAME, "").orEmpty(),
+            email = prefs.getString(KEY_USER_EMAIL, "").orEmpty(),
+            role = role
+        )
+    }
 
-    fun clearSession() {
+    override fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank() && getUserRole() != null
+
+    override fun clearSession() {
         prefs.edit().clear().apply()
     }
 
@@ -43,5 +89,8 @@ class TokenManager(context: Context) {
         private const val KEY_ACCESS_TOKEN = "access_token"
         private const val KEY_REFRESH_TOKEN = "refresh_token"
         private const val KEY_USER_ROLE = "user_role"
+        private const val KEY_USER_ID = "user_id"
+        private const val KEY_USER_NAME = "user_name"
+        private const val KEY_USER_EMAIL = "user_email"
     }
 }

@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+.agents/
+.idea/markdown.xml
+GEMINI.md.md
+docs/

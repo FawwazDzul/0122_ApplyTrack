@@ -9,6 +9,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,11 +32,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +50,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.applytrack_0122.ui.theme.ApplyTrackSpacing
+import com.example.applytrack_0122.ui.theme.ErrorRed
 import com.example.applytrack_0122.ui.theme.HairlineBorder
 import com.example.applytrack_0122.ui.theme.HeroIndigoMid
 import com.example.applytrack_0122.ui.theme.IndigoContainer
@@ -54,6 +60,7 @@ import com.example.applytrack_0122.ui.theme.OutlineStrong
 import com.example.applytrack_0122.ui.theme.SurfaceWhite
 import com.example.applytrack_0122.ui.theme.TextMuted
 import com.example.applytrack_0122.ui.theme.TextPrimary
+import com.example.applytrack_0122.ui.theme.TextSecondary
 
 @Composable
 fun SoftCard(
@@ -403,5 +410,112 @@ fun extractInitials(name: String?, fallback: String): String {
         parts.size >= 2 -> "${parts[0].first()}${parts[1].first()}".uppercase()
         parts.size == 1 -> parts[0].take(2).uppercase()
         else -> fallback.take(2).uppercase()
+    }
+}
+
+/**
+ * In-window Soft UI Confirmation Modal (scrim + centered SoftCard).
+ * Immune to Android 16 separate Dialog-window compositor invisibility bugs.
+ */
+@Composable
+fun SoftConfirmDialog(
+    visible: Boolean,
+    title: String,
+    message: String,
+    confirmText: String,
+    cancelText: String,
+    isDestructive: Boolean = true,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(),
+        exit = fadeOut()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0x730F172A))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss
+                )
+                .padding(horizontal = 24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
+                    ),
+                shape = RoundedCornerShape(24.dp),
+                color = SurfaceWhite,
+                border = BorderStroke(1.dp, HairlineBorder),
+                shadowElevation = 8.dp
+            ) {
+                Column(
+                    modifier = Modifier.padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(ApplyTrackSpacing.MinTouchTarget),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, OutlineStrong),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = SurfaceWhite,
+                                contentColor = TextPrimary
+                            )
+                        ) {
+                            Text(
+                                text = cancelText,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Button(
+                            onClick = onConfirm,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(ApplyTrackSpacing.MinTouchTarget),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isDestructive) ErrorRed else IndigoPrimary,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(
+                                text = confirmText,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,9 +1,6 @@
 package com.example.applytrack_0122.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,17 +75,11 @@ fun ApplyTrackNavHost(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = startDestination,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier.fillMaxSize()
+    ) {
             composable(ApplyTrackRoutes.AUTH_LOGIN) {
                 LoginScreen(
                     uiState = uiState,
@@ -136,5 +127,4 @@ fun ApplyTrackNavHost(
                 )
             }
         }
-    }
 }

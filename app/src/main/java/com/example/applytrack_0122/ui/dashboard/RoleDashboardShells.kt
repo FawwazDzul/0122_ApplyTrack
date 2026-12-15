@@ -29,7 +29,6 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.WorkOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +62,7 @@ import com.example.applytrack_0122.core.session.SessionSnapshot
 import com.example.applytrack_0122.core.session.UserRole
 import com.example.applytrack_0122.ui.components.SoftAvatarBadge
 import com.example.applytrack_0122.ui.components.SoftCard
+import com.example.applytrack_0122.ui.components.SoftConfirmDialog
 import com.example.applytrack_0122.ui.components.SoftIconBadge
 import com.example.applytrack_0122.ui.components.SoftIconButton
 import com.example.applytrack_0122.ui.components.SoftStatusPill
@@ -115,52 +115,11 @@ fun RoleDashboardShell(
         }
     }
 
-    if (showLogoutDialog) {
-        AlertDialog(
-            onDismissRequest = { showLogoutDialog = false },
-            containerColor = SurfaceWhite,
-            shape = RoundedCornerShape(22.dp),
-            title = {
-                Text(
-                    text = stringResource(R.string.dialog_logout_title),
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = stringResource(R.string.dialog_logout_message, role.name),
-                    color = TextSecondary
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showLogoutDialog = false
-                        onConfirmLogout()
-                    }
-                ) {
-                    Text(
-                        text = stringResource(R.string.btn_logout),
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) {
-                    Text(
-                        text = stringResource(R.string.btn_cancel),
-                        color = TextSecondary
-                    )
-                }
-            }
-        )
-    }
-
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
             Column {
                 HorizontalDivider(color = HairlineBorder)
                 NavigationBar(
@@ -217,7 +176,7 @@ fun RoleDashboardShell(
                 .background(MaterialTheme.colorScheme.background)
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = ApplyTrackSpacing.ScreenHorizontal, vertical = 18.dp),
+                .padding(horizontal = ApplyTrackSpacing.ScreenHorizontal, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // Top Greeting Bar (Avatar + Name + Logout) — matches Prototype Gambar 4.3 & 4.15
@@ -438,6 +397,21 @@ fun RoleDashboardShell(
 
             Spacer(modifier = Modifier.height(6.dp))
         }
+    }
+
+        SoftConfirmDialog(
+            visible = showLogoutDialog,
+            title = stringResource(R.string.dialog_logout_title),
+            message = stringResource(R.string.dialog_logout_message, role.name),
+            confirmText = stringResource(R.string.btn_logout),
+            cancelText = stringResource(R.string.btn_cancel),
+            isDestructive = true,
+            onConfirm = {
+                showLogoutDialog = false
+                onConfirmLogout()
+            },
+            onDismiss = { showLogoutDialog = false }
+        )
     }
 }
 

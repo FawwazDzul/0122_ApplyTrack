@@ -85,4 +85,5 @@
     <string name="skill_match_unavailable">Kecocokan belum dapat dihitung</string>
     <string name="title_documents_pdf">Dokumen PDF Saya</string>
     <string name="badge_local_saved">Tersimpan Lokal</string>
+    <string name="badge_snapshot_archived">Arsip Snapshot</string>
 </resources>

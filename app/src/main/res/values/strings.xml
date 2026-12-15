@@ -92,4 +92,5 @@
 
     <!-- Common UI States (Loading, Empty, Error) -->
     <string name="state_loading">Memuat data…</string>
+    <string name="state_empty_default">Belum ada data untuk ditampilkan.</string>
 </resources>

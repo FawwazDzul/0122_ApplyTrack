@@ -12,10 +12,10 @@
 | **NIM** | 20240140122 |
 | **Program Studi** | Teknologi Informasi, Universitas Muhammadiyah Yogyakarta |
 | **Mata Kuliah** | Pengembangan Aplikasi Mobile (PAM) 2026 |
-| **Acuan Tunggal** | `SRS_ApplyTrack_PAM2026_v1.1` (19 Use Case · 11 Tabel MySQL · 5 Modul CRUDS · 24 Layar Prototipe) |
+| **Acuan Tunggal** | `SRS_ApplyTrack_PAM2026_v1.1` (10 Fitur Sistem · 11 Tabel MySQL · 5 Modul CRUDS · 24 Layar Prototipe) |
 | **Mobile Repository** | `0122_ApplyTrack` |
 | **API Repository** | `0122_API_ApplyTrack` |
-| **Target Selesai** | 29–31 Desember 2026 |
+| **Target Selesai** | 29 Desember 2026 |
 
 ---
 
@@ -54,31 +54,32 @@ master (Cabang Rilis Stabil)
 
 ---
 
-## Linimasa & Laporan Progres Mingguan
+## 4. Progress Mingguan (Weekly Progress — Pertemuan 9 s.d. 16)
 
-### Minggu 1 (24 Nov – 30 Nov 2026) — Fondasi & Menunggu ACC Revisi SRS
-- [x] Inisialisasi repositori Android (`0122_ApplyTrack`) & perbaikan rename paket ke `com.example.applytrack_0122` / `ApplyTrackTheme`.
-- [x] Penyusunan dokumen `SRS_ApplyTrack_PAM2026_v1.1`, diagram UML/ERD, dan prototipe visual (menunggu ACC revisi asisten dosen).
-- [x] Penyelarasan `README.md`, pembaruan remote GitHub, dan inisialisasi struktur cabang Git Flow (`master` → `develop`).
-- [ ] Setup fondasi Android: `minSdk = 24`, dependensi Compose/Navigation/ViewModel/Retrofit/OkHttp, Design System (`Color`, `Type`, `Shape`, `Theme`), serta kerangka paket MVVM & rute Navigator Compose (`feature/android-foundation`).
-- [ ] Setup kerangka Backend Laravel + MySQL + modul Auth JWT (`register`, `login`, `refresh`, `logout`).
+Berikut adalah linimasa pengembangan proyek **ApplyTrack** (`0122_ApplyTrack`) yang direkonstruksi secara riil berdasarkan riwayat *git commit*:
 
-### Minggu 2 (1 Des – 7 Des 2026) — Autentikasi, Profil & Skill Student
-- [ ] Modul Autentikasi (`feature/authentication`): Login, Register khusus `STUDENT`, JWT Token Refresh, Logout, Role-based routing.
+### Pertemuan 9–10 (24 Nov – 30 Nov 2026) — Inisialisasi Repositori & Dokumentasi SRS
+- **Inisialisasi Proyek & Penyelarasan Identitas** ( `37da08b`, `995c993`, `8055592` ): *Initial commit* kerangka proyek Android Kotlin + Jetpack Compose, *refactoring* penamaan paket ke `com.example.applytrack_0122` dan tema ke `ApplyTrackTheme`, serta penyelarasan `README.md` dan alur *Git Flow* (`master` → `develop`) terhadap `SRS_ApplyTrack_PAM2026_v1.1`.
+
+### Pertemuan 11–12 (1 Des – 15 Des 2026) — Fondasi Android (Gradle, Theme, Core Network/Session, Navigasi)
+- **Konfigurasi Build & Dependensi Inti** ( `c2c9817` ): Penetapan `minSdk = 24`, konfigurasi `API_BASE_URL`, izin jaringan `INTERNET`, pembaruan `.gitignore`, serta registrasi dependensi Compose BOM, Navigation Compose, Lifecycle ViewModel, Retrofit, OkHttp, Gson, dan Coroutines (tanpa Room DB).
+- **Design System Material 3 Soft UI** ( `5c22f65` ): Implementasi token warna (`Color.kt`), tipografi (`Type.kt`), bentuk sudut kartu (`Shape.kt`), dan tema `ApplyTrackTheme` (`Theme.kt`) sesuai *Modern Minimalism + Soft UI + Bento Grid*.
+- **Core Networking & JWT Session** ( `1b47363` ): Pembuatan `ApiClient` (Retrofit + OkHttp timeout & logging), `AuthInterceptor` (injeksi header `Authorization: Bearer`), dan `TokenManager` (penyimpanan `access_token`, `refresh_token`, dan peran `STUDENT`/`RECRUITER`).
+- **Navigasi Terpusat & Unit Test Fondasi** ( `97f46d6`, `7538c34` ): Definisi seluruh rute layar pada `ApplyTrackRoutes`, *scaffold* `ApplyTrackNavHost` berbasis Navigation Compose, pembaruan `MainActivity`, pengujian `ApplyTrackFoundationTest`, dan integrasi ke cabang `develop`.
+
+### Pertemuan 13–14 (15 Des – 21 Des 2026) — Backend API, Autentikasi, Profil/Skill & Lowongan *(In Progress)*
+- [ ] Setup repositori backend Laravel + MySQL (`0122_API_ApplyTrack`) & endpoint Auth JWT (`/api/register`, `/api/login`, `/api/refresh`, `/api/logout`).
+- [ ] Modul Autentikasi Android (`feature/authentication`): UI Login & Register (khusus `STUDENT`), `AuthViewModel`, *token refresh*, Logout, dan *role-based routing*.
 - [ ] **CRUDS #1** (`feature/student-skills`): Profil Student & kelola skill dari katalog baku `skills` (`BEGINNER`/`INTERMEDIATE`/`ADVANCED`).
-- [ ] Profil Perusahaan Recruiter (`feature/company-profile`): Read & Update profil perusahaan tunggal (`1 Recruiter = 1 Company` via provisioning).
+- [ ] Profil Perusahaan Recruiter (`feature/company-profile`): *Read & Update* 1 profil perusahaan (`1 Recruiter = 1 Company`).
+- [ ] **CRUDS #2** (`feature/vacancy-management`): Kelola lowongan (`DRAFT`/`OPEN`/`CLOSED`) + syarat skill katalog & arsip non-hapus.
 
-### Minggu 3 (8 Des – 14 Des 2026) — Lowongan & Dokumen PDF
-- [ ] **CRUDS #2** (`feature/vacancy-management`): Kelola lowongan (`DRAFT`/`OPEN`/`CLOSED`), syarat skill opsional, dan arsip non-hapus bagi lowongan berhistori.
-- [ ] **CRUDS #3** (`feature/document-management`): Upload & baca PDF (`application/pdf`, maks. 10 MB) di *internal storage* Android + *private storage* Laravel dengan *immutable snapshot*.
-
-### Minggu 4 (15 Des – 21 Des 2026) — Skill Matching & Siklus Lamaran
-- [ ] **CRUDS #4** (`feature/application-management`): Eksplorasi lowongan, Non-AI Skill Matching deterministik, Draft/Submit/Search/Withdraw lamaran, dan state machine 7 status + log `application_status_histories`.
-
-### Minggu 5 (22 Des – 31 Des 2026) — Wawancara, Review & Final Release
-- [ ] **CRUDS #5** (`feature/interview-management`): Penjadwalan wawancara (maks. 1 per lamaran, pembatalan berstatus `CANCELLED`).
-- [ ] Feedback Recruiter (`feature/application-review`): Rating 3 aspek (CV, Skill, Portofolio opsional) + komentar 20–1000 karakter (read-only bagi Student).
-- [ ] Pengujian end-to-end, verifikasi otorisasi kepemilikan data (HTTP `403`), dan rilis akhir ke `master`.
+### Pertemuan 15–16 (22 Des – 29 Des 2026) — Dokumen PDF Lokal, Lamaran, Wawancara, Feedback & Rilis Final
+- [ ] **CRUDS #3** (`feature/document-management`): Upload & baca PDF (`<= 10 MB`) di *internal storage* Android + *private storage* Laravel dengan *immutable snapshot*.
+- [ ] **CRUDS #4** (`feature/application-management`): Eksplorasi lowongan, *Non-AI Skill Matching*, Draft/Submit/Search/Withdraw lamaran, dan *state machine* 7 status + `application_status_histories`.
+- [ ] **CRUDS #5** (`feature/interview-management`): Penjadwalan wawancara (maks. 1 per lamaran, pembatalan `CANCELLED`).
+- [ ] Feedback Recruiter (`feature/application-review`): Rating 3 aspek (CV, Skill, Portofolio opsional) + komentar 20–1000 karakter (*read-only* bagi Student).
+- [ ] Pengujian *end-to-end*, verifikasi otorisasi HTTP `403`, dan rilis akhir ke cabang `master`.
 
 ---
 
@@ -86,15 +87,15 @@ master (Cabang Rilis Stabil)
 
 | Kategori | Persyaratan Pedoman PAM 2026 | Status Implementasi |
 | :--- | :--- | :--- |
-| **UI Android** | 100% Kotlin + Jetpack Compose (tanpa XML layout) | On Progress (Fondasi) |
-| **Navigasi** | Multi-page app 100% Navigation Compose | On Progress (Fondasi) |
-| **Arsitektur** | MVVM murni (`UI → ViewModel → Repository → DataSource`) | On Progress (Fondasi) |
-| **Database** | MySQL di server (Room DB dilarang) | Menunggu ACC SRS |
-| **Authentication** | Login, Register (`STUDENT`), JWT Access + Refresh Token, Logout | Planned (Minggu 1–2) |
-| **Authorization** | 2 peran (`STUDENT` & `RECRUITER`) + validasi kepemilikan HTTP `403` | Planned (Minggu 2) |
+| **UI Android** | 100% Kotlin + Jetpack Compose (tanpa XML layout) | Done (Fondasi & Theme) |
+| **Navigasi** | Multi-page app 100% Navigation Compose | Done (Routes & NavHost) |
+| **Arsitektur** | MVVM murni (`UI → ViewModel → Repository → DataSource`) | Done (Core & Theme) |
+| **Database** | MySQL di server (Room DB dilarang) | In Progress (`0122_API_ApplyTrack`) |
+| **Authentication** | Login, Register (`STUDENT`), JWT Access + Refresh Token, Logout | In Progress |
+| **Authorization** | 2 peran (`STUDENT` & `RECRUITER`) + validasi kepemilikan HTTP `403` | Planned |
 | **5 Modul CRUDS** | `student_skills`, `vacancies`, `documents`, `applications`, `interviews` | Dirancang di SRS v1.1 |
-| **File Storage** | Simpan & baca PDF lokal (*internal storage*) + *private storage* Laravel | Planned (Minggu 3) |
-| **Disiplin Git** | Minimal 30 commit bertahap & update progres mingguan di `README.md` | Active (2+ commits) |
+| **File Storage** | Simpan & baca PDF lokal (*internal storage*) + *private storage* Laravel | Planned |
+| **Disiplin Git** | Minimal 30 commit bertahap & update progres mingguan di `README.md` | Active (9 commits, hash tercatat) |
 
 ---
 *ApplyTrack dikembangkan untuk Proyek Akhir Mata Kuliah Pengembangan Aplikasi Mobile (PAM) 2026 — Teknologi Informasi UMY.*

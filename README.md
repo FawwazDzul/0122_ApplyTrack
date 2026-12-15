@@ -68,7 +68,7 @@ Berikut adalah linimasa pengembangan proyek **ApplyTrack** (`0122_ApplyTrack`) y
 - **Navigasi Terpusat & Unit Test Fondasi** ( `97f46d6`, `7538c34` ): Definisi seluruh rute layar pada `ApplyTrackRoutes`, *scaffold* `ApplyTrackNavHost` berbasis Navigation Compose, pembaruan `MainActivity`, pengujian `ApplyTrackFoundationTest`, dan integrasi ke cabang `develop`.
 
 ### Pertemuan 13–14 (15 Des – 21 Des 2026) — Backend API, Autentikasi, Profil/Skill & Lowongan *(In Progress)*
-- **Sistem Autentikasi JWT & Role-Based Routing** ( `8ae81c7`, `26c9f20`, `cc56b62`, `200c0d4`, `3053528`, `2120aa5`, `ce56e59` ): Implementasi `SessionStore`, `ApiErrorParser`, `TokenAuthenticator` (*auto-refresh* JWT via OkHttp), `AuthApiService`, `AuthRepository`, `AuthViewModel` + *unit test* (`AuthModuleTest`), layar Jetpack Compose `LoginScreen` & `RegisterScreen` (khusus `STUDENT`), *shell* Dasbor Bento Grid `STUDENT`/`RECRUITER` dengan dialog konfirmasi Logout, dan integrasi `ApplyTrackNavHost`.
+- **Sistem Autentikasi JWT, Role-Based Routing & String Resources** ( `8ae81c7`, `26c9f20`, `cc56b62`, `200c0d4`, `3053528`, `2120aa5`, `ce56e59`, `827ea9a`, `35321e9` ): Implementasi `SessionStore`, `ApiErrorParser`, `TokenAuthenticator` (*auto-refresh* JWT via OkHttp), `AuthApiService`, `AuthRepository`, `AuthViewModel` + *unit test* (`AuthModuleTest`), layar Jetpack Compose `LoginScreen` & `RegisterScreen` (khusus `STUDENT`), *shell* Dasbor Bento Grid `STUDENT`/`RECRUITER` dengan dialog konfirmasi Logout, integrasi `ApplyTrackNavHost`, serta ekstraksi seluruh label UI ke `res/values/strings.xml`.
 - **Sinkronisasi Backend Laravel (`0122_API_ApplyTrack`)**: Repositori API resmi telah dipublikasikan di GitHub (`15+ commits`) mencakup 11 tabel MySQL 3NF + `DatabaseSeeder`, Auth JWT, Profil (`/api/me`), Perusahaan (`/api/companies` + HTTP `403`), **CRUDS #1** Skill Student, **CRUDS #2** Lowongan + *Non-AI Skill Matching*, dan **CRUDS #3** Dokumen PDF Privat + *Immutable Snapshot* (lulus 14 *feature test* / 163 *assertions*).
 - [ ] **CRUDS #1 (Android)** (`feature/student-skills`): Profil Student & kelola skill dari katalog baku `skills` (`BEGINNER`/`INTERMEDIATE`/`ADVANCED`).
 - [ ] **Profil Perusahaan (Android)** (`feature/company-profile`): *Read & Update* 1 profil perusahaan (`1 Recruiter = 1 Company`).
@@ -95,7 +95,7 @@ Berikut adalah linimasa pengembangan proyek **ApplyTrack** (`0122_ApplyTrack`) y
 | **Authorization** | 2 peran (`STUDENT` & `RECRUITER`) + validasi kepemilikan HTTP `403` | In Progress (Role-Based UI + Middleware + uji HTTP `403`) |
 | **5 Modul CRUDS** | `student_skills`, `vacancies`, `documents`, `applications`, `interviews` | In Progress (Backend CRUDS #1–#3 selesai; Android menyusul) |
 | **File Storage** | Simpan & baca PDF lokal (*internal storage*) + *private storage* Laravel | In Progress (Private storage + snapshot backend selesai) |
-| **Disiplin Git** | Minimal 30 commit bertahap & update progres mingguan di `README.md` | Active (16+ commits Mobile, 16+ commits API, hash tercatat) |
+| **Disiplin Git** | Minimal 30 commit bertahap & update progres mingguan di `README.md` | Active (18 commits Mobile, 16 commits API, hash tercatat) |
 
 ---
 *ApplyTrack dikembangkan untuk Proyek Akhir Mata Kuliah Pengembangan Aplikasi Mobile (PAM) 2026 — Teknologi Informasi UMY.*

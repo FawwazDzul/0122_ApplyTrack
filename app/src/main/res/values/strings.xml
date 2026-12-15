@@ -75,4 +75,5 @@
     <string name="status_interview">Wawancara</string>
     <string name="status_accepted">Diterima</string>
     <string name="status_rejected">Ditolak</string>
+    <string name="status_withdrawn">Ditarik</string>
 </resources>

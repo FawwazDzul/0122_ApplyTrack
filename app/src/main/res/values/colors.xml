@@ -1,10 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Core Brand & Surface Palette (Modern Minimalism + Soft UI) -->
+    <color name="indigo_primary">#FF4F46E5</color>
+    <color name="indigo_primary_dark">#FF4338CA</color>
+    <color name="indigo_container">#FFEEF2FF</color>
+    <color name="on_indigo_container">#FF3730A3</color>
+    <color name="sky_secondary">#FF0284C7</color>
+    <color name="canvas_background">#FFF6F8FB</color>
+    <color name="surface_white">#FFFFFFFF</color>
+    <color name="surface_subtle">#FFF1F5F9</color>
+    <color name="text_primary">#FF0F172A</color>
+    <color name="text_secondary">#FF475569</color>
+    <color name="hairline_border">#FFE2E8F0</color>
+    <color name="error_red">#FFDC2626</color>
+
+    <!-- 7 Semantic Application Status Colors -->
+    <color name="status_draft_bg">#FFF1F5F9</color>
+    <color name="status_draft_fg">#FF334155</color>
+    <color name="status_submitted_bg">#FFE0F2FE</color>
+    <color name="status_submitted_fg">#FF0369A1</color>
+    <color name="status_under_review_bg">#FFFEF3C7</color>
+    <color name="status_under_review_fg">#FFB45309</color>
+    <color name="status_interview_bg">#FFEDE9FE</color>
+    <color name="status_interview_fg">#FF5B21B6</color>
+    <color name="status_accepted_bg">#FFDCFCE7</color>
+    <color name="status_accepted_fg">#FF15803D</color>
+    <color name="status_rejected_bg">#FFFFE4E6</color>
+    <color name="status_rejected_fg">#FFBE123C</color>
+    <color name="status_withdrawn_bg">#FFF3F4F6</color>
+    <color name="status_withdrawn_fg">#FF4B5563</color>
 </resources>

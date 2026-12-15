@@ -67,4 +67,31 @@
     <string name="badge_draft">DRAFT</string>
     <string name="badge_open">OPEN</string>
     <string name="badge_scheduled">SCHEDULED</string>
+
+    <!-- 7 Semantic Application Status Labels -->
+    <string name="status_draft">Draft</string>
+    <string name="status_submitted">Terkirim</string>
+    <string name="status_under_review">Ditinjau</string>
+    <string name="status_interview">Wawancara</string>
+    <string name="status_accepted">Diterima</string>
+    <string name="status_rejected">Ditolak</string>
+    <string name="status_withdrawn">Ditarik</string>
+
+    <!-- 5 CRUDS Modules & Non-AI Skill Matching -->
+    <string name="title_student_skills">Profil &amp; Skill Saya</string>
+    <string name="title_company_profile">Profil Perusahaan</string>
+    <string name="title_vacancy_explore">Jelajahi Lowongan Magang</string>
+    <string name="title_vacancy_manage">Kelola Lowongan</string>
+    <string name="skill_match_unavailable">Kecocokan belum dapat dihitung</string>
+    <string name="title_documents_pdf">Dokumen PDF Saya</string>
+    <string name="badge_local_saved">Tersimpan Lokal</string>
+    <string name="badge_snapshot_archived">Arsip Snapshot</string>
+    <string name="title_applications_list">Daftar Lamaran Saya</string>
+    <string name="title_interviews_manage">Jadwal Wawancara</string>
+    <string name="title_feedback_review">Feedback Recruiter</string>
+
+    <!-- Common UI States (Loading, Empty, Error) -->
+    <string name="state_loading">Memuat data…</string>
+    <string name="state_empty_default">Belum ada data untuk ditampilkan.</string>
+    <string name="state_error_network">Gagal terhubung ke server. Periksa koneksi internetmu.</string>
 </resources>

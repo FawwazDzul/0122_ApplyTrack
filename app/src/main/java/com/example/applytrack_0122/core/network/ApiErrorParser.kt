@@ -1,6 +1,7 @@
 package com.example.applytrack_0122.core.network
 
 import com.google.gson.JsonParser
+import retrofit2.Response
 import java.io.IOException
 
 data class ParsedApiError(
@@ -39,6 +40,18 @@ object ApiErrorParser {
         } catch (_: Exception) {
             ParsedApiError(message = fallbackMessage)
         }
+    }
+
+    fun extractMessage(response: Response<*>): String {
+        val raw = runCatching { response.errorBody()?.string() }.getOrNull()
+        val fallback = when (response.code()) {
+            401 -> "Sesi autentikasi berakhir. Silakan login ulang."
+            403 -> "Anda tidak memiliki otorisasi (HTTP 403 Forbidden)."
+            404 -> "Data tidak ditemukan."
+            409 -> "Data duplikat atau konflik dengan data yang sudah ada."
+            else -> "Permintaan gagal (HTTP ${response.code()})."
+        }
+        return parseErrorBody(raw, fallback).message
     }
 
     fun fromThrowable(throwable: Throwable): ParsedApiError {

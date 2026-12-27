@@ -67,22 +67,20 @@ Berikut adalah linimasa pengembangan proyek **ApplyTrack** (`0122_ApplyTrack`) y
 - **Core Networking & JWT Session** ( `1b47363` ): Pembuatan `ApiClient` (Retrofit + OkHttp timeout & logging), `AuthInterceptor` (injeksi header `Authorization: Bearer`), dan `TokenManager` (penyimpanan `access_token`, `refresh_token`, dan peran `STUDENT`/`RECRUITER`).
 - **Navigasi Terpusat & Unit Test Fondasi** ( `97f46d6`, `7538c34` ): Definisi seluruh rute layar pada `ApplyTrackRoutes`, *scaffold* `ApplyTrackNavHost` berbasis Navigation Compose, pembaruan `MainActivity`, pengujian `ApplyTrackFoundationTest`, dan integrasi ke cabang `develop`.
 
-### Pertemuan 13–14 (15 Des – 21 Des 2026) — Backend API, Autentikasi, Profil/Skill & Lowongan *(In Progress)*
+### Pertemuan 13–14 (15 Des – 21 Des 2026) — Backend API, Autentikasi, Profil/Skill & Lowongan
 - **Sistem Autentikasi JWT, Role-Based Routing & String Resources** ( `8ae81c7`, `26c9f20`, `cc56b62`, `200c0d4`, `3053528`, `2120aa5`, `ce56e59`, `827ea9a`, `35321e9` ): Implementasi `SessionStore`, `ApiErrorParser`, `TokenAuthenticator` (*auto-refresh* JWT via OkHttp), `AuthApiService`, `AuthRepository`, `AuthViewModel` + *unit test* (`AuthModuleTest`), layar Jetpack Compose `LoginScreen` & `RegisterScreen` (khusus `STUDENT`), *shell* Dasbor Bento Grid `STUDENT`/`RECRUITER` dengan dialog konfirmasi Logout, integrasi `ApplyTrackNavHost`, serta ekstraksi seluruh label UI ke `res/values/strings.xml`.
 - **Resource Android (`colors`, `dimens`, `themes`, `network_security_config`)** ( `f46fa27`, `1be47c0`, `d05ee11`, `bb15f1f`, `50e466c` ): Penyelarasan palet warna Soft UI & 7 status semantik di `colors.xml`, skala spasi/radius di `dimens.xml`, konfigurasi `windowBackground` & *light status bar* di `themes.xml`, serta `xml/network_security_config.xml` untuk host REST API lokal.
 - **Granular String Resources 5 Modul CRUDS & Status (`strings.xml`)** ( `30cb238`, `015a8ea`, `374562a`, `7e3b461`, `8f42ec4`, `ce6de09`, `631049c`, `161b04d`, `dc061b4`, `198215c`, `ef572c2`, `a0370ef`, `92c634f`, `4e0fc31`, `3758656`, `25fc805`, `b428efa`, `250e50b`, `a82c567`, `35f389f`, `fbb72fb`, `82448ff` ): Penambahan bertahap (1 parameter & value per *commit*) untuk 7 label status lamaran, judul 5 modul CRUDS, *fallback* Skill Matching non-AI, lencana PDF lokal/snapshot, serta *loading/empty/error state*.
 - **Polesan UI/UX Pro Max (Soft UI & Bento Grid)** ( `2b79ffa`, `1c02252`, `5ad74c5`, `63acc6f`, `d050c9b`, `ecc6767`, `27b33c5`, `5e271e5`, `f013262`, `d35b1c6` ): Pembuatan pustaka komponen reusable `ApplyTrackComponents` (`SoftCard`, `SoftFormField`, `SoftPrimaryButton`, `SoftIconButton`, `SoftAvatarBadge`, `SoftInfoBanner`, `SoftStatusPill`, `SoftConfirmDialog`), peningkatan `LoginScreen` & `RegisterScreen` (`rememberSaveable`, `AnimatedVisibility`, navigasi fokus *keyboard*, logo squircle Royal Indigo), *upgrade* `RoleDashboardShells` menjadi **Bento Grid asimetris** setara prototipe resmi, serta perbaikan `SoftConfirmDialog` (*in-window*) dan *safe-area* *status bar*.
-- **Sinkronisasi Backend Laravel (`0122_API_ApplyTrack`)**: Repositori API resmi telah dipublikasikan di GitHub (`18 commits`) mencakup 11 tabel MySQL 3NF + `DatabaseSeeder`, saklar `npm start` (auto-start MySQL XAMPP), Auth JWT, Profil (`/api/me`), Perusahaan (`/api/companies` + HTTP `403`), **CRUDS #1** Skill Student, **CRUDS #2** Lowongan + *Non-AI Skill Matching*, dan **CRUDS #3** Dokumen PDF Privat + *Immutable Snapshot* (lulus 14 *feature test* / 163 *assertions*).
-- [ ] **CRUDS #1 (Android)** (`feature/student-skills`): Profil Student & kelola skill dari katalog baku `skills` (`BEGINNER`/`INTERMEDIATE`/`ADVANCED`).
-- [ ] **Profil Perusahaan (Android)** (`feature/company-profile`): *Read & Update* 1 profil perusahaan (`1 Recruiter = 1 Company`).
-- [ ] **CRUDS #2 (Android)** (`feature/vacancy-management`): Kelola lowongan (`DRAFT`/`OPEN`/`CLOSED`) + syarat skill katalog & arsip non-hapus.
 
-### Pertemuan 15–16 (22 Des – 29 Des 2026) — Dokumen PDF Lokal, Lamaran, Wawancara, Feedback & Rilis Final
-- [ ] **CRUDS #3** (`feature/document-management`): Upload & baca PDF (`<= 10 MB`) di *internal storage* Android + *private storage* Laravel dengan *immutable snapshot*.
-- [ ] **CRUDS #4** (`feature/application-management`): Eksplorasi lowongan, *Non-AI Skill Matching*, Draft/Submit/Search/Withdraw lamaran, dan *state machine* 7 status + `application_status_histories`.
-- [ ] **CRUDS #5** (`feature/interview-management`): Penjadwalan wawancara (maks. 1 per lamaran, pembatalan `CANCELLED`).
-- [ ] Feedback Recruiter (`feature/application-review`): Rating 3 aspek (CV, Skill, Portofolio opsional) + komentar 20–1000 karakter (*read-only* bagi Student).
-- [ ] Pengujian *end-to-end*, verifikasi otorisasi HTTP `403`, dan rilis akhir ke cabang `master`.
+### Pertemuan 15–16 (22 Des – 27 Des 2026) — Integrasi Penuh 5 Modul CRUDS, PDF Lokal, Feedback, Wawancara & Dasbor Live
+- **Lapisan Data Penuh, Penyimpanan PDF Lokal & Komponen UI Fitur** ( `a152c2e`, `8e3f064` ): Pembuatan seluruh DTO REST API (`ApplyTrackDtos`), `ApplyTrackApiService`, `LocalPdfStorage` (validasi `%PDF-` maks. 10 MB + simpan persisten di `filesDir` tanpa Room DB), `ApplyTrackRepository`, serta komponen reusable (`SoftSearchBar`, `SoftFilterChipRow`, `SoftLoadingBlock`, `SoftEmptyBlock`, `SoftErrorBlock`, `SoftModalOverlay`, dan `SoftPdfViewerModal` berbasis `PdfRenderer` *in-app*).
+- **CRUDS #1 Profil & Skill Student + Profil Perusahaan Recruiter** ( `ed33d17`, `7295b82` ): Implementasi `StudentProfileScreen`/`ViewModel` (edit biodata + CRUDS skill katalog `BEGINNER`/`INTERMEDIATE`/`ADVANCED`) dan `CompanyProfileScreen`/`ViewModel` (*Read & Update* 1 perusahaan per Recruiter sesuai `BR-01`).
+- **CRUDS #2 Lowongan Magang & Pencocokan Skill Non-AI** ( `3d53603` ): Implementasi `StudentVacanciesScreen`, `StudentVacancyDetailScreen` (persentase kecocokan deterministik `skill_id`, *fallback* `FR-MATCH-03` tanpa 0%/100%, modal Draft & Kirim Lamaran), serta `RecruiterVacanciesScreen` (CRUDS lowongan `DRAFT`/`OPEN`/`CLOSED`, pilih syarat skill katalog, arsip `CLOSED` non-hapus `BR-15`).
+- **CRUDS #3 Dokumen PDF + Penyimpanan Internal Android & Snapshot** ( `8b69337` ): Implementasi `StudentDocumentsScreen`/`DocumentsViewModel` dengan Android SAF File Picker (`application/pdf`), lencana `Tersimpan Lokal` & `Arsip Snapshot`, pratinjau PDF *in-app*, ubah/ganti dokumen, serta arsip *immutable snapshot* (`FR-DOC-01..05`).
+- **CRUDS #4 Lamaran, State Machine 7 Status, Timeline & Feedback 3 Aspek** ( `48f6c7e` ): Implementasi `StudentApplicationsScreen`, `StudentApplicationDetailScreen` (filter 7 status, kelola Draft, tarik lamaran `WITHDRAWN`, timeline kronologis, baca feedback *read-only*), `RecruiterApplicantsScreen`, dan `RecruiterApplicantDetailScreen` (buka PDF privat, transisi *state machine* tervalidasi, serta form feedback 3 aspek CV/Skill/Portofolio `NULL` + komentar 20–1000 karakter).
+- **CRUDS #5 Jadwal Wawancara, Live Bento Dashboards, NavHost Penuh & Unit Test** ( `906a261` ): Implementasi `RecruiterInterviewsScreen`/`InterviewsViewModel` (CRUDS maks. 1 jadwal per lamaran, `COMPLETED`, pembatalan `CANCELLED`), `DashboardViewModel` terhubung ke `GET /api/dashboard` untuk Bento Grid Student & Recruiter, rute penuh Navigation Compose di `ApplyTrackNavHost`, serta `ApplyTrackFeatureHelpersTest` (**BUILD SUCCESSFUL**, semua *unit test* lulus).
+- **Sinkronisasi Backend Laravel (`0122_API_ApplyTrack`)**: Repositori API resmi lengkap (`26 commits`, **16 feature tests / 245 assertions ALL PASS**) mencakup 11 tabel MySQL 3NF, `DatabaseSeeder` + `DemoTransactionSeeder`, saklar `npm start`, Auth JWT, seluruh 5 modul CRUDS, Feedback, dan Dashboard.
 
 ---
 
@@ -90,15 +88,15 @@ Berikut adalah linimasa pengembangan proyek **ApplyTrack** (`0122_ApplyTrack`) y
 
 | Kategori | Persyaratan Pedoman PAM 2026 | Status Implementasi |
 | :--- | :--- | :--- |
-| **UI Android** | 100% Kotlin + Jetpack Compose (tanpa XML layout) | Done (Soft UI Components, Auth & Bento Dashboards) |
-| **Navigasi** | Multi-page app 100% Navigation Compose | Done (Routes & NavHost) |
-| **Arsitektur** | MVVM murni (`UI → ViewModel → Repository → DataSource`) | Done (Core & Theme) |
-| **Database** | MySQL di server (Room DB dilarang) | Done (11 tabel MySQL + Seeder di `0122_API_ApplyTrack`) |
+| **UI Android** | 100% Kotlin + Jetpack Compose (tanpa XML layout) | Done (Soft UI + Bento Grid, seluruh layar Student & Recruiter) |
+| **Navigasi** | Multi-page app 100% Navigation Compose | Done (`ApplyTrackRoutes` & `ApplyTrackNavHost` lengkap) |
+| **Arsitektur** | MVVM murni (`UI → ViewModel → Repository → DataSource`) | Done (Seluruh modul menggunakan `ViewModel` + `StateFlow`) |
+| **Database** | MySQL di server (Room DB dilarang) | Done (11 tabel MySQL + Seeder di `0122_API_ApplyTrack`, 0 Room) |
 | **Authentication** | Login, Register (`STUDENT`), JWT Access + Refresh Token, Logout | Done (Android & Backend teruji) |
-| **Authorization** | 2 peran (`STUDENT` & `RECRUITER`) + validasi kepemilikan HTTP `403` | In Progress (Role-Based UI + Middleware + uji HTTP `403`) |
-| **5 Modul CRUDS** | `student_skills`, `vacancies`, `documents`, `applications`, `interviews` | In Progress (Backend CRUDS #1–#3 selesai; Android menyusul) |
-| **File Storage** | Simpan & baca PDF lokal (*internal storage*) + *private storage* Laravel | In Progress (Private storage + snapshot backend selesai) |
-| **Disiplin Git** | Minimal 30 commit bertahap & update progres mingguan di `README.md` | Done & Active (55 commits Mobile, 18 commits API, hash tercatat) |
+| **Authorization** | 2 peran (`STUDENT` & `RECRUITER`) + validasi kepemilikan HTTP `403` | Done (Role-Based UI + Middleware + uji HTTP `403` lintas akun) |
+| **5 Modul CRUDS** | `student_skills`, `vacancies`, `documents`, `applications`, `interviews` | Done (100% lengkap di Backend API & Android Jetpack Compose) |
+| **File Storage** | Simpan & baca PDF lokal (*internal storage*) + *private storage* Laravel | Done (`LocalPdfStorage` + `PdfRenderer` in-app + *immutable snapshot*) |
+| **Disiplin Git** | Minimal 30 commit bertahap & update progres mingguan di `README.md` | Done (64+ commits Mobile, 26 commits API, hash tercatat lengkap) |
 
 ---
 *ApplyTrack dikembangkan untuk Proyek Akhir Mata Kuliah Pengembangan Aplikasi Mobile (PAM) 2026 — Teknologi Informasi UMY.*

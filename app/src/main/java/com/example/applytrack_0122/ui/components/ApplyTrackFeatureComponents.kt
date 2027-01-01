@@ -4,8 +4,12 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -63,12 +67,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.applytrack_0122.ui.theme.ApplyTrackMotion
 import com.example.applytrack_0122.ui.theme.ApplyTrackSpacing
 import com.example.applytrack_0122.ui.theme.ApplyTrackStatusColors
 import com.example.applytrack_0122.ui.theme.ErrorContainer
 import com.example.applytrack_0122.ui.theme.HairlineBorder
 import com.example.applytrack_0122.ui.theme.IndigoContainer
 import com.example.applytrack_0122.ui.theme.IndigoPrimary
+import com.example.applytrack_0122.ui.theme.LocalReducedMotion
 import com.example.applytrack_0122.ui.theme.OnErrorContainer
 import com.example.applytrack_0122.ui.theme.OnIndigoContainer
 import com.example.applytrack_0122.ui.theme.OutlineStrong
@@ -78,6 +84,7 @@ import com.example.applytrack_0122.ui.theme.SurfaceWhite
 import com.example.applytrack_0122.ui.theme.TextMuted
 import com.example.applytrack_0122.ui.theme.TextPrimary
 import com.example.applytrack_0122.ui.theme.TextSecondary
+import com.example.applytrack_0122.ui.theme.applyTrackPressScale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -152,17 +159,30 @@ fun SoftFilterChipRow(
     ) {
         options.forEach { (key, label) ->
             val isSelected = selectedKey == key
+            val interactionSource = remember { MutableInteractionSource() }
+            val bgColor by animateColorAsState(
+                targetValue = if (isSelected) IndigoPrimary else SurfaceWhite,
+                animationSpec = tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel),
+                label = "chip_bg"
+            )
+            val txtColor by animateColorAsState(
+                targetValue = if (isSelected) Color.White else TextSecondary,
+                animationSpec = tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel),
+                label = "chip_text"
+            )
             Surface(
                 onClick = { onSelected(key) },
+                interactionSource = interactionSource,
+                modifier = Modifier.applyTrackPressScale(interactionSource, scaleDown = 0.95f),
                 shape = RoundedCornerShape(50),
-                color = if (isSelected) IndigoPrimary else SurfaceWhite,
+                color = bgColor,
                 border = BorderStroke(1.dp, if (isSelected) IndigoPrimary else HairlineBorder)
             ) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isSelected) Color.White else TextSecondary,
+                    color = txtColor,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                 )
             }
@@ -413,10 +433,21 @@ fun SoftModalOverlay(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val reducedMotion = LocalReducedMotion.current
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(),
-        exit = fadeOut()
+        enter = if (reducedMotion) {
+            fadeIn(tween(100))
+        } else {
+            fadeIn(tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel)) +
+                scaleIn(initialScale = 0.95f, animationSpec = tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel))
+        },
+        exit = if (reducedMotion) {
+            fadeOut(tween(80))
+        } else {
+            fadeOut(tween(ApplyTrackMotion.EXIT_MS, easing = ApplyTrackMotion.EaseInAccel)) +
+                scaleOut(targetScale = 0.96f, animationSpec = tween(ApplyTrackMotion.EXIT_MS, easing = ApplyTrackMotion.EaseInAccel))
+        }
     ) {
         Box(
             modifier = Modifier

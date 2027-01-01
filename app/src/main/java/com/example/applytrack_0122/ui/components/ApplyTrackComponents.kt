@@ -2,9 +2,13 @@ package com.example.applytrack_0122.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
@@ -41,26 +45,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.applytrack_0122.ui.theme.ApplyTrackMotion
 import com.example.applytrack_0122.ui.theme.ApplyTrackSpacing
+import com.example.applytrack_0122.ui.theme.BrandContainer
+import com.example.applytrack_0122.ui.theme.BrandPrimary
 import com.example.applytrack_0122.ui.theme.ErrorRed
 import com.example.applytrack_0122.ui.theme.HairlineBorder
-import com.example.applytrack_0122.ui.theme.HeroIndigoMid
-import com.example.applytrack_0122.ui.theme.IndigoContainer
-import com.example.applytrack_0122.ui.theme.IndigoPrimary
-import com.example.applytrack_0122.ui.theme.OnIndigoContainer
+import com.example.applytrack_0122.ui.theme.LocalReducedMotion
+import com.example.applytrack_0122.ui.theme.OnBrandContainer
 import com.example.applytrack_0122.ui.theme.OutlineStrong
 import com.example.applytrack_0122.ui.theme.SurfaceWhite
 import com.example.applytrack_0122.ui.theme.TextMuted
 import com.example.applytrack_0122.ui.theme.TextPrimary
 import com.example.applytrack_0122.ui.theme.TextSecondary
+import com.example.applytrack_0122.ui.theme.applyTrackPressScale
 
 @Composable
 fun SoftCard(
@@ -74,10 +80,21 @@ fun SoftCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
+    val reducedMotion = LocalReducedMotion.current
+    val layoutAnimModifier = if (reducedMotion) {
+        Modifier
+    } else {
+        Modifier.animateContentSize(animationSpec = ApplyTrackMotion.snappySpring())
+    }
+
     if (onClick != null) {
+        val interactionSource = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick,
-            modifier = modifier,
+            interactionSource = interactionSource,
+            modifier = modifier
+                .applyTrackPressScale(interactionSource = interactionSource, scaleDown = 0.97f)
+                .then(layoutAnimModifier),
             shape = shape,
             color = containerColor,
             border = BorderStroke(1.dp, borderColor),
@@ -90,7 +107,7 @@ fun SoftCard(
         }
     } else {
         Surface(
-            modifier = modifier,
+            modifier = modifier.then(layoutAnimModifier),
             shape = shape,
             color = containerColor,
             border = BorderStroke(1.dp, borderColor),
@@ -114,21 +131,30 @@ fun SoftFormField(
     leadingIcon: ImageVector? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     errorText: String? = null,
+    helperBadge: (@Composable () -> Unit)? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     enabled: Boolean = true
 ) {
+    val reducedMotion = LocalReducedMotion.current
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = TextPrimary,
-            fontWeight = FontWeight.SemiBold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = TextPrimary,
+                fontWeight = FontWeight.SemiBold
+            )
+            helperBadge?.invoke()
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -159,10 +185,10 @@ fun SoftFormField(
                 focusedContainerColor = SurfaceWhite,
                 unfocusedContainerColor = SurfaceWhite,
                 disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                focusedBorderColor = IndigoPrimary,
+                focusedBorderColor = BrandPrimary,
                 unfocusedBorderColor = OutlineStrong.copy(alpha = 0.85f),
                 errorBorderColor = MaterialTheme.colorScheme.error,
-                cursorColor = IndigoPrimary
+                cursorColor = BrandPrimary
             ),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
@@ -170,8 +196,8 @@ fun SoftFormField(
         )
         AnimatedVisibility(
             visible = !errorText.isNullOrBlank(),
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
+            enter = if (reducedMotion) fadeIn(tween(80)) else fadeIn(tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel)) + expandVertically(),
+            exit = if (reducedMotion) fadeOut(tween(80)) else fadeOut(tween(ApplyTrackMotion.EXIT_MS)) + shrinkVertically()
         ) {
             Text(
                 text = errorText.orEmpty(),
@@ -183,6 +209,10 @@ fun SoftFormField(
     }
 }
 
+/**
+ * Primary CTA Button with editorial Deep Forest Pine fill, 0.96f tactile spring press (Reel #2),
+ * haptic confirmation, and smooth Morph transition between idle & loading states (Reel #1 & #3).
+ */
 @Composable
 fun SoftPrimaryButton(
     text: String,
@@ -190,74 +220,81 @@ fun SoftPrimaryButton(
     isLoading: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    containerColor: Color = BrandPrimary
 ) {
     val shape = RoundedCornerShape(ApplyTrackSpacing.ButtonRadius)
-    val gradient = Brush.horizontalGradient(
-        colors = if (enabled && !isLoading) {
-            listOf(IndigoPrimary, HeroIndigoMid)
-        } else {
-            listOf(IndigoPrimary.copy(alpha = 0.55f), HeroIndigoMid.copy(alpha = 0.55f))
-        }
-    )
+    val interactionSource = remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
+    val reducedMotion = LocalReducedMotion.current
 
     Button(
-        onClick = onClick,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         enabled = enabled && !isLoading,
+        interactionSource = interactionSource,
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp),
+            .height(50.dp)
+            .applyTrackPressScale(
+                interactionSource = interactionSource,
+                enabled = enabled && !isLoading,
+                scaleDown = ApplyTrackMotion.PRESS_SCALE
+            ),
         shape = shape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
+            containerColor = containerColor,
+            disabledContainerColor = containerColor.copy(alpha = 0.48f),
             contentColor = Color.White,
-            disabledContentColor = Color.White
+            disabledContentColor = Color.White.copy(alpha = 0.9f)
         ),
-        contentPadding = PaddingValues(0.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 2.dp,
             pressedElevation = 0.dp
         )
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .background(gradient, shape),
-            contentAlignment = Alignment.Center
-        ) {
-            AnimatedContent(
-                targetState = isLoading,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "primary_button_loading"
-            ) { loading ->
-                if (loading) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            color = Color.White,
-                            strokeWidth = 2.dp
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = loadingText,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White
-                        )
-                    }
+        AnimatedContent(
+            targetState = isLoading,
+            transitionSpec = {
+                if (reducedMotion) {
+                    fadeIn(tween(80)) togetherWith fadeOut(tween(80))
                 } else {
+                    (fadeIn(tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel)) +
+                        scaleIn(initialScale = 0.92f, animationSpec = tween(ApplyTrackMotion.ENTER_MS))) togetherWith
+                        (fadeOut(tween(ApplyTrackMotion.EXIT_MS)) +
+                            scaleOut(targetScale = 0.92f, animationSpec = tween(ApplyTrackMotion.EXIT_MS)))
+                }
+            },
+            label = "primary_button_morph"
+        ) { loading ->
+            if (loading) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = text,
+                        text = loadingText,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White
                     )
                 }
+            } else {
+                Text(
+                    text = text,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
             }
         }
     }
@@ -273,10 +310,14 @@ fun SoftIconButton(
     tint: Color = TextPrimary
 ) {
     val shape = RoundedCornerShape(14.dp)
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.size(ApplyTrackSpacing.MinTouchTarget),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .size(ApplyTrackSpacing.MinTouchTarget)
+            .applyTrackPressScale(interactionSource = interactionSource, enabled = enabled, scaleDown = 0.93f),
         shape = shape,
         color = SurfaceWhite,
         border = BorderStroke(1.dp, HairlineBorder),
@@ -327,15 +368,15 @@ fun SoftAvatarBadge(
     Surface(
         modifier = modifier.size(size),
         shape = RoundedCornerShape(15.dp),
-        color = IndigoContainer,
-        border = BorderStroke(1.dp, IndigoPrimary.copy(alpha = 0.14f))
+        color = BrandContainer,
+        border = BorderStroke(1.dp, BrandPrimary.copy(alpha = 0.18f))
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = initials,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = OnIndigoContainer
+                fontWeight = FontWeight.ExtraBold,
+                color = OnBrandContainer
             )
         }
     }
@@ -345,9 +386,9 @@ fun SoftAvatarBadge(
 fun SoftInfoBanner(
     text: String,
     icon: ImageVector? = null,
-    containerColor: Color = IndigoContainer,
-    contentColor: Color = OnIndigoContainer,
-    borderColor: Color = IndigoPrimary.copy(alpha = 0.18f),
+    containerColor: Color = BrandContainer,
+    contentColor: Color = OnBrandContainer,
+    borderColor: Color = BrandPrimary.copy(alpha = 0.18f),
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -414,7 +455,7 @@ fun extractInitials(name: String?, fallback: String): String {
 }
 
 /**
- * In-window Soft UI Confirmation Modal (scrim + centered SoftCard).
+ * In-window Soft UI Confirmation Modal with asymmetric Enter (260ms) / Exit (150ms) animation (Reel #3).
  * Immune to Android 16 separate Dialog-window compositor invisibility bugs.
  */
 @Composable
@@ -428,15 +469,28 @@ fun SoftConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val reducedMotion = LocalReducedMotion.current
+    val haptic = LocalHapticFeedback.current
+
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(),
-        exit = fadeOut()
+        enter = if (reducedMotion) {
+            fadeIn(tween(100))
+        } else {
+            fadeIn(tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel)) +
+                scaleIn(initialScale = 0.94f, animationSpec = tween(ApplyTrackMotion.ENTER_MS, easing = ApplyTrackMotion.EaseOutDecel))
+        },
+        exit = if (reducedMotion) {
+            fadeOut(tween(80))
+        } else {
+            fadeOut(tween(ApplyTrackMotion.EXIT_MS, easing = ApplyTrackMotion.EaseInAccel)) +
+                scaleOut(targetScale = 0.96f, animationSpec = tween(ApplyTrackMotion.EXIT_MS, easing = ApplyTrackMotion.EaseInAccel))
+        }
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0x730F172A))
+                .background(Color(0x7818181B))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -456,7 +510,7 @@ fun SoftConfirmDialog(
                 shape = RoundedCornerShape(24.dp),
                 color = SurfaceWhite,
                 border = BorderStroke(1.dp, HairlineBorder),
-                shadowElevation = 8.dp
+                shadowElevation = 10.dp
             ) {
                 Column(
                     modifier = Modifier.padding(22.dp),
@@ -497,13 +551,16 @@ fun SoftConfirmDialog(
                             )
                         }
                         Button(
-                            onClick = onConfirm,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onConfirm()
+                            },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(ApplyTrackSpacing.MinTouchTarget),
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (isDestructive) ErrorRed else IndigoPrimary,
+                                containerColor = if (isDestructive) ErrorRed else BrandPrimary,
                                 contentColor = Color.White
                             )
                         ) {

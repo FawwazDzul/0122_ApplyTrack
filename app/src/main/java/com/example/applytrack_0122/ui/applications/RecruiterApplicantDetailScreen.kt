@@ -125,15 +125,21 @@ fun RecruiterApplicantDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = ApplyTrackSpacing.ScreenHorizontal, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SoftTopBackBar(
                 title = "Tinjau Pelamar",
                 subtitle = app?.vacancy?.title,
                 onBack = onBack
             )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
 
             if (state.errorMessage != null) {
                 SoftErrorBlock(
@@ -362,6 +368,7 @@ fun RecruiterApplicantDetailScreen(
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
+            }
         }
 
         // Konfirmasi Keputusan Akhir ACCEPTED / REJECTED (NFR-SAFE-03)

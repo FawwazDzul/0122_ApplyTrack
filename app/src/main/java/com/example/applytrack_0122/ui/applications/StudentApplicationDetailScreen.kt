@@ -107,15 +107,21 @@ fun StudentApplicationDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = ApplyTrackSpacing.ScreenHorizontal, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SoftTopBackBar(
                 title = "Detail Lamaran",
                 subtitle = app?.vacancy?.company?.name,
                 onBack = onBack
             )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
 
             if (state.errorMessage != null) {
                 SoftErrorBlock(
@@ -398,6 +404,7 @@ fun StudentApplicationDetailScreen(
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
+            }
         }
 
         SoftConfirmDialog(

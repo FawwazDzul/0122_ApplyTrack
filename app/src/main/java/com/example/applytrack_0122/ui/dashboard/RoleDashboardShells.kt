@@ -128,30 +128,6 @@ fun RoleDashboardShell(
         key = "dashboard_${role.name}",
         factory = DashboardViewModel.factory(container.repository)
     )
-    val vacanciesViewModel: VacanciesViewModel = viewModel(
-        key = "vacancies_${role.name}",
-        factory = VacanciesViewModel.factory(container.repository)
-    )
-    val applicationsViewModel: ApplicationsViewModel = viewModel(
-        key = "applications_${role.name}",
-        factory = ApplicationsViewModel.factory(container.repository)
-    )
-    val documentsViewModel: DocumentsViewModel = viewModel(
-        key = "documents_${role.name}",
-        factory = DocumentsViewModel.factory(container.repository)
-    )
-    val profileViewModel: StudentProfileViewModel = viewModel(
-        key = "profile_${role.name}",
-        factory = StudentProfileViewModel.factory(container.repository)
-    )
-    val companyViewModel: CompanyProfileViewModel = viewModel(
-        key = "company_${role.name}",
-        factory = CompanyProfileViewModel.factory(container.repository)
-    )
-    val interviewsViewModel: InterviewsViewModel = viewModel(
-        key = "interviews_${role.name}",
-        factory = InterviewsViewModel.factory(container.repository)
-    )
 
     val dashboardState by dashboardViewModel.uiState.collectAsState()
 
@@ -243,19 +219,43 @@ fun RoleDashboardShell(
                             onOpenApplication = onOpenStudentApplicationDetail,
                             onRequestLogout = { showLogoutDialog = true }
                         )
-                        1 -> StudentVacanciesScreen(
-                            viewModel = vacanciesViewModel,
-                            onOpenVacancyDetail = onOpenVacancyDetail
-                        )
-                        2 -> StudentApplicationsScreen(
-                            viewModel = applicationsViewModel,
-                            onOpenApplicationDetail = onOpenStudentApplicationDetail
-                        )
-                        3 -> StudentDocumentsScreen(viewModel = documentsViewModel)
-                        4 -> StudentProfileScreen(
-                            viewModel = profileViewModel,
-                            onRequestLogout = { showLogoutDialog = true }
-                        )
+                        1 -> {
+                            val vacanciesViewModel: VacanciesViewModel = viewModel(
+                                key = "vacancies_${role.name}",
+                                factory = VacanciesViewModel.factory(container.repository)
+                            )
+                            StudentVacanciesScreen(
+                                viewModel = vacanciesViewModel,
+                                onOpenVacancyDetail = onOpenVacancyDetail
+                            )
+                        }
+                        2 -> {
+                            val applicationsViewModel: ApplicationsViewModel = viewModel(
+                                key = "applications_${role.name}",
+                                factory = ApplicationsViewModel.factory(container.repository)
+                            )
+                            StudentApplicationsScreen(
+                                viewModel = applicationsViewModel,
+                                onOpenApplicationDetail = onOpenStudentApplicationDetail
+                            )
+                        }
+                        3 -> {
+                            val documentsViewModel: DocumentsViewModel = viewModel(
+                                key = "documents_${role.name}",
+                                factory = DocumentsViewModel.factory(container.repository)
+                            )
+                            StudentDocumentsScreen(viewModel = documentsViewModel)
+                        }
+                        4 -> {
+                            val profileViewModel: StudentProfileViewModel = viewModel(
+                                key = "profile_${role.name}",
+                                factory = StudentProfileViewModel.factory(container.repository)
+                            )
+                            StudentProfileScreen(
+                                viewModel = profileViewModel,
+                                onRequestLogout = { showLogoutDialog = true }
+                            )
+                        }
                     }
                 } else {
                     when (selectedTab) {
@@ -268,19 +268,43 @@ fun RoleDashboardShell(
                             onOpenApplication = onOpenRecruiterApplicantDetail,
                             onRequestLogout = { showLogoutDialog = true }
                         )
-                        1 -> RecruiterVacanciesScreen(viewModel = vacanciesViewModel)
-                        2 -> RecruiterApplicantsScreen(
-                            viewModel = applicationsViewModel,
-                            onOpenApplicantDetail = onOpenRecruiterApplicantDetail
-                        )
-                        3 -> RecruiterInterviewsScreen(
-                            viewModel = interviewsViewModel,
-                            onOpenApplicantDetail = onOpenRecruiterApplicantDetail
-                        )
-                        4 -> CompanyProfileScreen(
-                            viewModel = companyViewModel,
-                            onRequestLogout = { showLogoutDialog = true }
-                        )
+                        1 -> {
+                            val vacanciesViewModel: VacanciesViewModel = viewModel(
+                                key = "vacancies_${role.name}",
+                                factory = VacanciesViewModel.factory(container.repository)
+                            )
+                            RecruiterVacanciesScreen(viewModel = vacanciesViewModel)
+                        }
+                        2 -> {
+                            val applicationsViewModel: ApplicationsViewModel = viewModel(
+                                key = "applications_${role.name}",
+                                factory = ApplicationsViewModel.factory(container.repository)
+                            )
+                            RecruiterApplicantsScreen(
+                                viewModel = applicationsViewModel,
+                                onOpenApplicantDetail = onOpenRecruiterApplicantDetail
+                            )
+                        }
+                        3 -> {
+                            val interviewsViewModel: InterviewsViewModel = viewModel(
+                                key = "interviews_${role.name}",
+                                factory = InterviewsViewModel.factory(container.repository)
+                            )
+                            RecruiterInterviewsScreen(
+                                viewModel = interviewsViewModel,
+                                onOpenApplicantDetail = onOpenRecruiterApplicantDetail
+                            )
+                        }
+                        4 -> {
+                            val companyViewModel: CompanyProfileViewModel = viewModel(
+                                key = "company_${role.name}",
+                                factory = CompanyProfileViewModel.factory(container.repository)
+                            )
+                            CompanyProfileScreen(
+                                viewModel = companyViewModel,
+                                onRequestLogout = { showLogoutDialog = true }
+                            )
+                        }
                     }
                 }
             }

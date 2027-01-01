@@ -2,10 +2,13 @@ package com.example.applytrack_0122.ui.navigation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,6 +28,8 @@ import com.example.applytrack_0122.ui.auth.AuthViewModel
 import com.example.applytrack_0122.ui.auth.LoginScreen
 import com.example.applytrack_0122.ui.auth.RegisterScreen
 import com.example.applytrack_0122.ui.dashboard.RoleDashboardShell
+import com.example.applytrack_0122.ui.theme.ApplyTrackMotion
+import com.example.applytrack_0122.ui.theme.LocalReducedMotion
 import com.example.applytrack_0122.ui.vacancies.StudentVacancyDetailScreen
 import com.example.applytrack_0122.ui.vacancies.VacanciesViewModel
 
@@ -42,6 +47,13 @@ fun ApplyTrackNavHost(
         factory = AuthViewModel.factory(container.authRepository)
     )
     val uiState by authViewModel.uiState.collectAsState()
+
+    var userReducedMotion by remember(container) {
+        mutableStateOf(container.sessionStore.isReducedMotionEnabled())
+    }
+    val effectiveReducedMotion = userReducedMotion || remember(context) {
+        ApplyTrackMotion.isSystemReducedMotion(context)
+    }
 
     val startDestination = remember {
         when (container.sessionStore.getUserRole()) {
@@ -82,121 +94,133 @@ fun ApplyTrackNavHost(
         }
     }
 
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = modifier.fillMaxSize()
-    ) {
-        composable(ApplyTrackRoutes.AUTH_LOGIN) {
-            LoginScreen(
-                uiState = uiState,
-                onEmailChanged = authViewModel::onLoginEmailChanged,
-                onPasswordChanged = authViewModel::onLoginPasswordChanged,
-                onSubmitLogin = authViewModel::submitLogin,
-                onFillDemoStudent = authViewModel::fillDemoStudent,
-                onFillDemoRecruiter = authViewModel::fillDemoRecruiter,
-                onNavigateToRegister = {
-                    authViewModel.clearMessages()
-                    navController.navigate(ApplyTrackRoutes.AUTH_REGISTER)
-                }
-            )
-        }
+    CompositionLocalProvider(LocalReducedMotion provides effectiveReducedMotion) {
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = modifier.fillMaxSize()
+        ) {
+            composable(ApplyTrackRoutes.AUTH_LOGIN) {
+                LoginScreen(
+                    uiState = uiState,
+                    onEmailChanged = authViewModel::onLoginEmailChanged,
+                    onPasswordChanged = authViewModel::onLoginPasswordChanged,
+                    onSubmitLogin = authViewModel::submitLogin,
+                    onFillDemoStudent = authViewModel::fillDemoStudent,
+                    onFillDemoRecruiter = authViewModel::fillDemoRecruiter,
+                    onNavigateToRegister = {
+                        authViewModel.clearMessages()
+                        navController.navigate(ApplyTrackRoutes.AUTH_REGISTER)
+                    }
+                )
+            }
 
-        composable(ApplyTrackRoutes.AUTH_REGISTER) {
-            RegisterScreen(
-                uiState = uiState,
-                onNameChanged = authViewModel::onRegisterNameChanged,
-                onEmailChanged = authViewModel::onRegisterEmailChanged,
-                onPhoneChanged = authViewModel::onRegisterPhoneChanged,
-                onPasswordChanged = authViewModel::onRegisterPasswordChanged,
-                onConfirmPasswordChanged = authViewModel::onRegisterConfirmPasswordChanged,
-                onSubmitRegister = authViewModel::submitRegister,
-                onNavigateBackToLogin = {
-                    authViewModel.clearMessages()
-                    navController.popBackStack()
-                }
-            )
-        }
+            composable(ApplyTrackRoutes.AUTH_REGISTER) {
+                RegisterScreen(
+                    uiState = uiState,
+                    onNameChanged = authViewModel::onRegisterNameChanged,
+                    onEmailChanged = authViewModel::onRegisterEmailChanged,
+                    onPhoneChanged = authViewModel::onRegisterPhoneChanged,
+                    onPasswordChanged = authViewModel::onRegisterPasswordChanged,
+                    onConfirmPasswordChanged = authViewModel::onRegisterConfirmPasswordChanged,
+                    onSubmitRegister = authViewModel::submitRegister,
+                    onNavigateBackToLogin = {
+                        authViewModel.clearMessages()
+                        navController.popBackStack()
+                    }
+                )
+            }
 
-        composable(ApplyTrackRoutes.STUDENT_DASHBOARD) {
-            RoleDashboardShell(
-                role = UserRole.STUDENT,
-                session = uiState.currentSession,
-                container = container,
-                onConfirmLogout = authViewModel::logout,
-                onOpenVacancyDetail = { id ->
-                    navController.navigate(ApplyTrackRoutes.studentVacancyDetail(id))
-                },
-                onOpenStudentApplicationDetail = { id ->
-                    navController.navigate(ApplyTrackRoutes.studentApplicationDetail(id))
-                },
-                onOpenRecruiterApplicantDetail = {}
-            )
-        }
+            composable(ApplyTrackRoutes.STUDENT_DASHBOARD) {
+                RoleDashboardShell(
+                    role = UserRole.STUDENT,
+                    session = uiState.currentSession,
+                    container = container,
+                    isReducedMotion = userReducedMotion,
+                    onToggleReducedMotion = { enabled ->
+                        userReducedMotion = enabled
+                        container.sessionStore.setReducedMotionEnabled(enabled)
+                    },
+                    onConfirmLogout = authViewModel::logout,
+                    onOpenVacancyDetail = { id ->
+                        navController.navigate(ApplyTrackRoutes.studentVacancyDetail(id))
+                    },
+                    onOpenStudentApplicationDetail = { id ->
+                        navController.navigate(ApplyTrackRoutes.studentApplicationDetail(id))
+                    },
+                    onOpenRecruiterApplicantDetail = {}
+                )
+            }
 
-        composable(
-            route = ApplyTrackRoutes.STUDENT_VACANCY_DETAIL,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val vacancyId = backStackEntry.arguments?.getLong("id") ?: return@composable
-            val detailVm: VacanciesViewModel = viewModel(
-                key = "vacancy_detail_$vacancyId",
-                factory = VacanciesViewModel.factory(container.repository)
-            )
-            StudentVacancyDetailScreen(
-                vacancyId = vacancyId,
-                viewModel = detailVm,
-                onBack = { navController.popBackStack() },
-                onOpenApplicationDetail = { appId ->
-                    navController.navigate(ApplyTrackRoutes.studentApplicationDetail(appId))
-                }
-            )
-        }
+            composable(
+                route = ApplyTrackRoutes.STUDENT_VACANCY_DETAIL,
+                arguments = listOf(navArgument("id") { type = NavType.LongType })
+            ) { backStackEntry ->
+                val vacancyId = backStackEntry.arguments?.getLong("id") ?: return@composable
+                val detailVm: VacanciesViewModel = viewModel(
+                    key = "vacancy_detail_$vacancyId",
+                    factory = VacanciesViewModel.factory(container.repository)
+                )
+                StudentVacancyDetailScreen(
+                    vacancyId = vacancyId,
+                    viewModel = detailVm,
+                    onBack = { navController.popBackStack() },
+                    onOpenApplicationDetail = { appId ->
+                        navController.navigate(ApplyTrackRoutes.studentApplicationDetail(appId))
+                    }
+                )
+            }
 
-        composable(
-            route = ApplyTrackRoutes.STUDENT_APPLICATION_DETAIL,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val appId = backStackEntry.arguments?.getLong("id") ?: return@composable
-            val detailVm: ApplicationsViewModel = viewModel(
-                key = "student_app_detail_$appId",
-                factory = ApplicationsViewModel.factory(container.repository)
-            )
-            StudentApplicationDetailScreen(
-                applicationId = appId,
-                viewModel = detailVm,
-                onBack = { navController.popBackStack() }
-            )
-        }
+            composable(
+                route = ApplyTrackRoutes.STUDENT_APPLICATION_DETAIL,
+                arguments = listOf(navArgument("id") { type = NavType.LongType })
+            ) { backStackEntry ->
+                val appId = backStackEntry.arguments?.getLong("id") ?: return@composable
+                val detailVm: ApplicationsViewModel = viewModel(
+                    key = "student_app_detail_$appId",
+                    factory = ApplicationsViewModel.factory(container.repository)
+                )
+                StudentApplicationDetailScreen(
+                    applicationId = appId,
+                    viewModel = detailVm,
+                    onBack = { navController.popBackStack() }
+                )
+            }
 
-        composable(ApplyTrackRoutes.RECRUITER_DASHBOARD) {
-            RoleDashboardShell(
-                role = UserRole.RECRUITER,
-                session = uiState.currentSession,
-                container = container,
-                onConfirmLogout = authViewModel::logout,
-                onOpenVacancyDetail = {},
-                onOpenStudentApplicationDetail = {},
-                onOpenRecruiterApplicantDetail = { id ->
-                    navController.navigate(ApplyTrackRoutes.recruiterApplicantDetail(id))
-                }
-            )
-        }
+            composable(ApplyTrackRoutes.RECRUITER_DASHBOARD) {
+                RoleDashboardShell(
+                    role = UserRole.RECRUITER,
+                    session = uiState.currentSession,
+                    container = container,
+                    isReducedMotion = userReducedMotion,
+                    onToggleReducedMotion = { enabled ->
+                        userReducedMotion = enabled
+                        container.sessionStore.setReducedMotionEnabled(enabled)
+                    },
+                    onConfirmLogout = authViewModel::logout,
+                    onOpenVacancyDetail = {},
+                    onOpenStudentApplicationDetail = {},
+                    onOpenRecruiterApplicantDetail = { id ->
+                        navController.navigate(ApplyTrackRoutes.recruiterApplicantDetail(id))
+                    }
+                )
+            }
 
-        composable(
-            route = ApplyTrackRoutes.RECRUITER_APPLICANT_DETAIL,
-            arguments = listOf(navArgument("id") { type = NavType.LongType })
-        ) { backStackEntry ->
-            val appId = backStackEntry.arguments?.getLong("id") ?: return@composable
-            val detailVm: ApplicationsViewModel = viewModel(
-                key = "recruiter_app_detail_$appId",
-                factory = ApplicationsViewModel.factory(container.repository)
-            )
-            RecruiterApplicantDetailScreen(
-                applicationId = appId,
-                viewModel = detailVm,
-                onBack = { navController.popBackStack() }
-            )
+            composable(
+                route = ApplyTrackRoutes.RECRUITER_APPLICANT_DETAIL,
+                arguments = listOf(navArgument("id") { type = NavType.LongType })
+            ) { backStackEntry ->
+                val appId = backStackEntry.arguments?.getLong("id") ?: return@composable
+                val detailVm: ApplicationsViewModel = viewModel(
+                    key = "recruiter_app_detail_$appId",
+                    factory = ApplicationsViewModel.factory(container.repository)
+                )
+                RecruiterApplicantDetailScreen(
+                    applicationId = appId,
+                    viewModel = detailVm,
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
     }
 }

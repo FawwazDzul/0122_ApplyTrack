@@ -32,6 +32,8 @@ interface AuthRepository {
     suspend fun logout(): AuthResult<String>
 
     fun getCurrentSession(): SessionSnapshot?
+
+    fun getLastLoginEmail(): String? = null
 }
 
 class AuthRepositoryImpl(
@@ -132,4 +134,6 @@ class AuthRepositoryImpl(
     }
 
     override fun getCurrentSession(): SessionSnapshot? = sessionStore.getSessionSnapshot()
+
+    override fun getLastLoginEmail(): String? = sessionStore.getLastLoginEmail()
 }

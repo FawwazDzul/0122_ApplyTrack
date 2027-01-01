@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 
 data class AuthUiState(
     val loginEmail: String = "",
+    val isRememberedEmail: Boolean = false,
     val loginPassword: String = "",
     val loginEmailError: String? = null,
     val loginPasswordError: String? = null,
@@ -46,7 +47,14 @@ class AuthViewModel(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        AuthUiState(currentSession = authRepository.getCurrentSession())
+        run {
+            val savedEmail = authRepository.getLastLoginEmail().orEmpty()
+            AuthUiState(
+                loginEmail = savedEmail,
+                isRememberedEmail = savedEmail.isNotBlank(),
+                currentSession = authRepository.getCurrentSession()
+            )
+        }
     )
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
@@ -54,7 +62,14 @@ class AuthViewModel(
     val events = _events.receiveAsFlow()
 
     fun onLoginEmailChanged(value: String) {
-        _uiState.update { it.copy(loginEmail = value, loginEmailError = null, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                loginEmail = value,
+                isRememberedEmail = false,
+                loginEmailError = null,
+                errorMessage = null
+            )
+        }
     }
 
     fun onLoginPasswordChanged(value: String) {
@@ -85,6 +100,7 @@ class AuthViewModel(
         _uiState.update {
             it.copy(
                 loginEmail = DEMO_STUDENT_EMAIL,
+                isRememberedEmail = false,
                 loginPassword = DEMO_DEFAULT_PASSWORD,
                 loginEmailError = null,
                 loginPasswordError = null,
@@ -97,6 +113,7 @@ class AuthViewModel(
         _uiState.update {
             it.copy(
                 loginEmail = DEMO_RECRUITER_EMAIL,
+                isRememberedEmail = false,
                 loginPassword = DEMO_DEFAULT_PASSWORD,
                 loginEmailError = null,
                 loginPasswordError = null,
@@ -224,11 +241,14 @@ class AuthViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             authRepository.logout()
-            val message = "Logout berhasil. Silakan masuk kembali."
+            val remembered = authRepository.getLastLoginEmail().orEmpty()
+            val message = "Logout berhasil. Email terakhirmu tetap diingat untuk login berikutnya."
             _uiState.update {
                 it.copy(
                     isLoading = false,
                     currentSession = null,
+                    loginEmail = remembered,
+                    isRememberedEmail = remembered.isNotBlank(),
                     loginPassword = "",
                     errorMessage = null,
                     infoMessage = message
